@@ -346,6 +346,10 @@ button.button:disabled {
   font-size: 16px;
 }
 
+.menu-link {
+  margin-top: 4px;
+}
+
 .button-menu {
   margin-top: var(--gap);
 }
@@ -513,6 +517,18 @@ form .button {
   html[data-view="event"] .logo {
     width: 220px;
   }
+
+  .actions {
+    gap: 8px;
+  }
+
+  .sold-out {
+    min-height: 0;
+  }
+
+  .menu-link {
+    margin-top: 8px;
+  }
 }
 
 @media (min-width: 768px) {
@@ -572,6 +588,10 @@ form .button {
     justify-content: center;
   }
 
+  .menu-link {
+    flex-basis: 100%;
+  }
+
   .sold-out {
     flex-basis: 100%;
     min-height: 0;
@@ -627,7 +647,7 @@ form .button {
   visibility: hidden;
 }
 
-.opening :where(.estd, .display, .place, .address, .price, .sold-out, .button, header, footer section, .footer-privacy) {
+.opening :where(.estd, .display, .place, .address, .price, .sold-out, .button, .menu-link, header, footer section, .footer-privacy) {
   animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
@@ -638,6 +658,7 @@ form .button {
 .opening .address { animation-delay: 2.3s; }
 .opening .price { animation-delay: 2.35s; }
 .opening .view-event .button,
+.opening .menu-link,
 .opening .sold-out { animation-delay: 2.4s; }
 .opening header { animation-delay: 2.45s; }
 .opening footer section:nth-child(1) { animation-delay: 2.6s; }
