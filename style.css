@@ -461,6 +461,27 @@ form .button {
   clip-path: inset(50%);
 }
 
+/* Op telefoons vult het eerste scherm zich zonder de voettekst; die komt pas in beeld bij het scrollen. */
+@media (max-width: 767px) {
+  html[data-view] body::before {
+    grid-area: 1 / 1 / span 2;
+    min-height: calc(100vh - var(--margin) + 4px);
+    min-height: calc(100svh - var(--margin) + 4px);
+    content: "";
+    pointer-events: none;
+  }
+
+  html[data-view] header,
+  html[data-view] main,
+  html[data-view] footer {
+    grid-column: 1;
+  }
+
+  html[data-view] header {
+    grid-row: 1;
+  }
+}
+
 @media (min-width: 768px) {
   :root {
     --margin: 32px;
