@@ -313,7 +313,7 @@
     };
     root.classList.add("opening");
     events.forEach((name) => addEventListener(name, stop, { passive: true }));
-    setTimeout(stop, 6200);
+    setTimeout(stop, 5700);
   }
 
   // Direct uitvoeren, zodat de verkeerde taal of het verkeerde scherm niet opflitst.
