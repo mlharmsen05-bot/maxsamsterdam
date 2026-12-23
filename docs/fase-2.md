@@ -32,6 +32,7 @@ De regels van het blok RUN CLUB zijn aanpasbaar in het beheer, in NL en EN.
 - Het menu heeft een veld voor NL en een voor EN. Er is geen vertaaldienst: de eigenaar laat het menu door Claude vertalen en controleren en plakt het in het beheer. Is EN leeg, dan verschijnt de Nederlandse tekst.
 - Het pop-upnummer op "Soon" springt na de eindtijd van een pop-up naar het volgende nummer. Een zelf ingevuld nummer geldt tot er weer een pop-up voorbij is.
 - Heeft een event een menu, dan staat in het infoblok "Bekijk het menu" (EN: "See the menu") in plaats van "Volgt binnenkort".
+- Contact op de privacypagina is voorlopig Instagram (@maxs.amsterdam). Later vervangen door een e-mailadres.
 
 ## Database
 
