@@ -8,24 +8,24 @@ with tabellen as (
     and p.prorettype <> 'event_trigger'::regtype -- niet via de API aan te roepen
 ), controles (nr, controle, goed) as (
   values
-    (1, 'De vijf tabellen bestaan', (select count(*) from tabellen
-      where relname in ('events', 'signups', 'settings', 'admins', 'contacts')) = 5),
+    (1, 'De zes tabellen bestaan', (select count(*) from tabellen
+      where relname in ('events', 'signups', 'settings', 'admins', 'contacts', 'stats')) = 6),
     (2, 'Row Level Security staat aan op elke tabel', (select bool_and(relrowsecurity) from tabellen)),
     (3, 'Niemand kan via de API rechtstreeks bij een tabel', not exists (
       select 1 from tabellen, unnest(array['anon', 'authenticated']) rol,
         unnest(array['select', 'insert', 'update', 'delete', 'truncate']) recht
       where has_table_privilege(rol, oid, recht))),
-    (4, 'Bezoekers kunnen alleen get_site, sign_up en stay_informed gebruiken', (
+    (4, 'Bezoekers kunnen alleen de vijf openbare functies gebruiken', (
       select array_agg(proname::text order by proname::text) from functies
-      where has_function_privilege('anon', oid, 'execute')) = array['get_site', 'sign_up', 'stay_informed']),
+      where has_function_privilege('anon', oid, 'execute')) = array['count_action', 'count_visit', 'get_site', 'sign_up', 'stay_informed']),
     (5, 'Het schema private is afgesloten', not has_schema_privilege('anon', 'private', 'usage')
       and not has_schema_privilege('authenticated', 'private', 'usage')),
     (6, 'Er is precies één beheerder', (select count(*) from public.admins) = 1),
     (7, 'Er is precies één account', (select count(*) from auth.users) = 1),
     (8, 'Het automatisch opschonen is ingepland', exists (
       select 1 from cron.job where jobname = 'aanmeldingen-opschonen' and active)),
-    (9, 'Bestanden 003 en 005 zijn uitgevoerd: de beheerfuncties bestaan', (select count(*) from functies
-      where proname like 'admin\_%') = 10 and to_regprocedure('private.delete_expired_signups()') is not null)
+    (9, 'Bestanden 003, 005 en 006 zijn uitgevoerd: de beheerfuncties bestaan', (select count(*) from functies
+      where proname like 'admin\_%') = 11 and to_regprocedure('private.delete_expired_signups()') is not null)
 )
 select nr, controle, case when goed then 'goed' else 'FOUT' end as uitkomst,
   case nr

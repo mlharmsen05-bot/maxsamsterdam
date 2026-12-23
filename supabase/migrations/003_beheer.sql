@@ -1,5 +1,5 @@
 -- 003: beheer. Elke functie controleert eerst of je beheerder bent.
--- Dit bestand mag je veilig opnieuw uitvoeren. Onderaan verschijnt het aantal beheerfuncties: dat moet 8 zijn (10 na bestand 005).
+-- Dit bestand mag je veilig opnieuw uitvoeren. Onderaan verschijnt het aantal beheerfuncties: dat moet 8 zijn (10 na bestand 005, 11 na 006).
 
 begin;
 

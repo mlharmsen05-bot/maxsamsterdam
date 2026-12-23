@@ -97,6 +97,7 @@
     if (view === previous) return;
     root.dataset.view = view;
     if (previous === "aanmelden") resetForm();
+    countView();
     window.scrollTo(0, 0);
     const title = $(`[data-title="${view}"]`);
     const opener = [...all(`[data-open="${previous}"]`)].find((element) => element.offsetParent);
@@ -261,9 +262,13 @@
       p_language: root.lang,
       p_check: controle.value,
     });
-    if (result === "ok") finish("done");
-    else if (result === "full") offerUpdates(email.value);
-    else showMessage(form, messages[result] ? result : "invalid");
+    if (result === "ok") {
+      countAction("aangemeld");
+      finish("done");
+    } else if (result === "full") {
+      countAction("te_laat");
+      offerUpdates(email.value);
+    } else showMessage(form, messages[result] ? result : "invalid");
   }
 
   async function submitUpdates(event) {
@@ -285,8 +290,107 @@
       p_consent: akkoord.checked,
       p_check: controle.value,
     });
-    if (result === "ok") finish("updates-done");
-    else showMessage(form, result === "busy" || result === "offline" ? result : "invalid_updates");
+    if (result === "ok") {
+      countAction("mailinglijst");
+      finish("updates-done");
+    } else showMessage(form, result === "busy" || result === "offline" ? result : "invalid_updates");
+  }
+
+  // Tellen: alleen totalen per dag, zonder cookies en zonder iets over de bezoeker te bewaren.
+  // Niet voor de beheerder, het voorbeeld in het beheer en automatische browsers.
+  const counting = Boolean(config.url && config.key) && !preview && !navigator.webdriver && !read("beheer-sessie");
+  const counted = new Set();
+
+  // Een eenvoudig verzoek dat ook aankomt als iemand de site net verlaat.
+  function sendCount(name, body) {
+    if (!counting) return;
+    fetch(`${config.url}/rest/v1/rpc/${name}?apikey=${encodeURIComponent(config.key)}`, {
+      method: "POST",
+      mode: "no-cors",
+      credentials: "omit",
+      keepalive: true,
+      body: new URLSearchParams(body),
+    }).catch(() => {});
+  }
+
+  // Elke actie telt hoogstens één keer per bezoek.
+  function countAction(...names) {
+    names.filter((name) => !counted.has(name)).forEach((name) => {
+      counted.add(name);
+      sendCount("count_action", { p_action: name });
+    });
+  }
+
+  function findSource() {
+    const via = params.get("via");
+    if (via) {
+      const known = ["instagram", "facebook", "tiktok", "whatsapp", "google", "qr"];
+      return known.includes(via.toLowerCase()) ? via.toLowerCase() : "anders";
+    }
+    let host = "";
+    try {
+      host = new URL(document.referrer).hostname;
+    } catch {
+      // Geen vorige pagina bekend.
+    }
+    const sources = [
+      ["instagram", /(^|\.)instagram\.com$/],
+      ["facebook", /(^|\.)(facebook\.com|fb\.com|fb\.me)$/],
+      ["tiktok", /(^|\.)tiktok\.com$/],
+      ["whatsapp", /(^|\.)(whatsapp\.com|wa\.me)$/],
+      ["google", /(^|\.)google\.[a-z.]+$/],
+      ["zoekmachine", /(^|\.)(bing\.com|duckduckgo\.com|ecosia\.org|yahoo\.com|startpage\.com|qwant\.com)$/],
+    ];
+    const source = sources.find(([, pattern]) => pattern.test(host));
+    if (source) return source[0];
+    if (/Instagram/.test(navigator.userAgent)) return "instagram";
+    return host ? "anders" : "direct";
+  }
+
+  function findDevice() {
+    if (!matchMedia("(pointer: coarse)").matches) return "computer";
+    return Math.min(screen.width, screen.height) >= 700 ? "tablet" : "telefoon";
+  }
+
+  // Vernieuwen, teruggaan en terugkomen van een andere pagina van deze site tellen niet als nieuw bezoek.
+  function countVisit() {
+    if (document.hidden) {
+      document.addEventListener("visibilitychange", countVisit, { once: true });
+      return;
+    }
+    const navigation = performance.getEntriesByType("navigation")[0];
+    const isNew = !navigation || !["reload", "back_forward"].includes(navigation.type);
+    if (isNew && !document.referrer.startsWith(location.origin + "/")) {
+      sendCount("count_visit", { p_source: findSource(), p_device: findDevice(), p_language: root.lang });
+    }
+    // Zonder ?via= in het adres telt een doorgestuurde link niet als dezelfde bron.
+    if (params.has("via")) {
+      const url = new URL(location.href);
+      url.searchParams.delete("via");
+      history.replaceState(history.state, "", url);
+    }
+  }
+
+  function countView() {
+    if (root.dataset.view === "menu") countAction("menu");
+    if (root.dataset.view === "aanmelden") countAction(currentEvent.full ? "op_de_hoogte" : "aanmelden");
+  }
+
+  function countClick(event) {
+    const target = event.target.closest?.("a[href], button");
+    if (!target || event.button > 1) return;
+    const href = target.getAttribute("href") || "";
+    if (href.endsWith("/maxs.runclub")) {
+      countAction("klik", "instagram", target.classList.contains("button") ? "runclub_knop" : "runclub_link");
+    } else if (href.endsWith("/maxs.amsterdam")) {
+      countAction("klik", "instagram", "amsterdam_link");
+    } else if (target.dataset.field === "address") {
+      countAction("klik", "kaart");
+    } else if (target.dataset.lang) {
+      countAction("klik", "taal");
+    } else if (target.dataset.open) {
+      countAction("klik");
+    }
   }
 
   // Openingsanimatie: alleen bij het eerste bezoek in dit tabblad, op "Soon" en het eventscherm.
@@ -379,6 +483,10 @@
     $("[data-form]").addEventListener("submit", submitForm);
     $("[data-updates]").addEventListener("submit", submitUpdates);
 
+    document.addEventListener("click", countClick, { capture: true });
+    document.addEventListener("auxclick", countClick, { capture: true });
+    countVisit();
+
     if (!waiting) return;
     try {
       const site = await loading;
@@ -388,6 +496,7 @@
     }
     root.dataset.view = requestedView();
     root.removeAttribute("data-loading");
+    countView();
     beginOpening();
   });
 })();

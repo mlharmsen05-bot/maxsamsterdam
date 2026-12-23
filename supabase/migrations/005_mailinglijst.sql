@@ -1,5 +1,5 @@
 -- 005: mailinglijst. Bewaart e-mailadressen van mensen die toestemming geven voor nieuws over Max’.
--- Dit bestand mag je veilig opnieuw uitvoeren. Onderaan verschijnt het aantal beheerfuncties: dat moet 10 zijn.
+-- Dit bestand mag je veilig opnieuw uitvoeren. Onderaan verschijnt het aantal beheerfuncties: dat moet 10 zijn (11 na bestand 006).
 
 begin;
 

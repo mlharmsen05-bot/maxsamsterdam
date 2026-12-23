@@ -36,13 +36,14 @@ De regels van het blok RUN CLUB zijn aanpasbaar in het beheer, in NL en EN.
 - Is een event vol, dan staat onder "Vol" de knop "Houd me op de hoogte". Die knop, of een aanmelding die net te laat is, leidt naar een melding met Instagram, een e-mailveld en een leeg aankruisvakje voor toestemming.
 - De mailinglijst staat los van de gastenlijst en wordt niet na 30 dagen gewist. De site verstuurt zelf geen mail. Verandert de toestemmingstekst, pas die dan aan in `index.html` en in `stay_informed`.
 - Past alleen het gekozen aantal personen niet meer, dan blijft het formulier staan, zodat iemand een kleiner aantal kan kiezen.
+- De site telt bezoeken en kliks als totalen per dag in de tabel `stats`, zonder cookies, IP-adressen of kenmerken van een bezoeker. Unieke bezoekers zijn daardoor bewust niet te meten. Links met `?via=instagram` of `?via=qr` maken de herkomst zichtbaar.
 - De openingsanimatie wacht tot de pagina echt zichtbaar is, omdat browsers een pagina soms vooraf laden.
 - Contact op de privacypagina is voorlopig Instagram (@maxs.amsterdam). Later vervangen door een e-mailadres.
 
 ## Database
 
 - Bezoekers en ingelogde accounts hebben geen rechten op de tabellen. Alles loopt via functies; elke `admin_`-functie controleert de tabel `admins`.
-- Uitvoeren in de SQL Editor, op volgorde: `supabase/migrations/001` t/m `005`, dan `supabase/beheerder.sql` en `supabase/controle.sql`.
+- Uitvoeren in de SQL Editor, op volgorde: `supabase/migrations/001` t/m `006`, dan `supabase/beheerder.sql` en `supabase/controle.sql`.
 - Pas als `controle.sql` overal "goed" geeft, komen de Project URL en de publishable key in `config.js`. Zolang dat bestand leeg is, toont de site "Soon".
 
 ## Volgorde
