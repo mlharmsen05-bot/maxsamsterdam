@@ -1,8 +1,9 @@
 -- 003: beheer. Elke functie controleert eerst of je beheerder bent.
+-- Dit bestand mag je veilig opnieuw uitvoeren. Onderaan verschijnt het aantal beheerfuncties: dat moet 8 zijn.
 
 begin;
 
-create function private.require_admin()
+create or replace function private.require_admin()
 returns void
 language plpgsql stable
 set search_path = ''
@@ -15,7 +16,7 @@ end;
 $$;
 
 -- Bewaart het huidige pop-upnummer als een afgelopen event verdwijnt, zodat het niet terugspringt.
-create function private.keep_popup_number(p_before integer)
+create or replace function private.keep_popup_number(p_before integer)
 returns void
 language plpgsql
 set search_path = ''
@@ -27,7 +28,7 @@ begin
 end;
 $$;
 
-create function private.delete_expired_signups()
+create or replace function private.delete_expired_signups()
 returns integer
 language plpgsql
 set search_path = ''
@@ -43,7 +44,7 @@ begin
 end;
 $$;
 
-create function public.admin_overview()
+create or replace function public.admin_overview()
 returns jsonb
 language plpgsql stable security definer
 set search_path = ''
@@ -76,7 +77,7 @@ end;
 $$;
 
 -- Nieuw event (zonder id) of bestaand event bijwerken. Publiceren gaat apart.
-create function public.admin_save_event(p_event jsonb)
+create or replace function public.admin_save_event(p_event jsonb)
 returns uuid
 language plpgsql security definer
 set search_path = ''
@@ -128,7 +129,7 @@ begin
 end;
 $$;
 
-create function public.admin_set_published(p_id uuid, p_published boolean)
+create or replace function public.admin_set_published(p_id uuid, p_published boolean)
 returns void
 language plpgsql security definer
 set search_path = ''
@@ -148,7 +149,7 @@ end;
 $$;
 
 -- Verwijdert het event met alle aanmeldingen.
-create function public.admin_delete_event(p_id uuid)
+create or replace function public.admin_delete_event(p_id uuid)
 returns void
 language plpgsql security definer
 set search_path = ''
@@ -162,7 +163,7 @@ begin
 end;
 $$;
 
-create function public.admin_signups(p_event uuid)
+create or replace function public.admin_signups(p_event uuid)
 returns jsonb
 language plpgsql stable security definer
 set search_path = ''
@@ -179,7 +180,7 @@ begin
 end;
 $$;
 
-create function public.admin_delete_signup(p_id uuid)
+create or replace function public.admin_delete_signup(p_id uuid)
 returns void
 language plpgsql security definer
 set search_path = ''
@@ -190,7 +191,7 @@ begin
 end;
 $$;
 
-create function public.admin_save_settings(p_runclub_nl text[], p_runclub_en text[], p_popup_number integer)
+create or replace function public.admin_save_settings(p_runclub_nl text[], p_runclub_en text[], p_popup_number integer)
 returns void
 language plpgsql security definer
 set search_path = ''
@@ -215,7 +216,7 @@ begin
 end;
 $$;
 
-create function public.admin_delete_expired()
+create or replace function public.admin_delete_expired()
 returns integer
 language plpgsql security definer
 set search_path = ''
@@ -243,3 +244,6 @@ end;
 $$;
 
 commit;
+
+select count(*) as beheerfuncties from pg_proc
+where pronamespace = 'public'::regnamespace and proname like 'admin\_%';
