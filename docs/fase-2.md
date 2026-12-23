@@ -5,6 +5,7 @@ Gebouwd op een aparte branch, nog niet live. Deze punten gaan vóór op de eerst
 ## Eventscherm
 
 - ESTD 2026 staat onder het logo, net als op het "Soon"-scherm.
+- Zelfde openingsanimatie als "Soon": eerst het logo, daarna datum, locatie, adres, prijs en knoppen. Alleen bij het eerste bezoek in een tabblad.
 - Omschrijving NL: "Wij zijn Max’. We brengen mensen samen met Frans-Aziatisch eten, live muziek en een runclub."
 - Omschrijving EN: "We are Max’. We bring people together with French-Asian food, live music and a run club."
 - Onderaan staan dezelfde vier infoblokken als op het "Soon"-scherm. Alleen de laatste regel van POP-UPS wordt "Schuif aan" (EN: "Pull up a chair").

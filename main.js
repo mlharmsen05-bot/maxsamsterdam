@@ -238,6 +238,30 @@
     showMessage(messages[result] ? result : "invalid");
   }
 
+  // Openingsanimatie: alleen bij het eerste bezoek in dit tabblad, op "Soon" en het eventscherm.
+  function canOpen() {
+    if (preview || ["#menu", "#aanmelden"].includes(location.hash)) return false;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    try {
+      if (sessionStorage.getItem("opening")) return false;
+      sessionStorage.setItem("opening", "1");
+    } catch {
+      // Opslag is geblokkeerd: de animatie speelt dan bij elk bezoek.
+    }
+    return true;
+  }
+
+  function startOpening() {
+    const events = ["click", "keydown", "wheel", "touchmove", "popstate"];
+    const stop = () => {
+      root.classList.remove("opening");
+      events.forEach((name) => removeEventListener(name, stop));
+    };
+    root.classList.add("opening");
+    events.forEach((name) => addEventListener(name, stop, { passive: true }));
+    setTimeout(stop, 6200);
+  }
+
   // Direct uitvoeren, zodat de verkeerde taal of het verkeerde scherm niet opflitst.
   const initial = [params.get("lang"), read(languageKey)].find((value) => languages.includes(value)) || "nl";
   root.lang = initial;
@@ -246,6 +270,17 @@
   if (waiting) root.toggleAttribute("data-loading", true);
   else root.dataset.view = requestedView();
   const loading = loadSite();
+
+  // De opening wacht even tot bekend is of er een event is, zodat het logo niet halverwege
+  // van maat of kleur verandert. Duurt dat te lang, dan begint het logo alvast.
+  const beginOpening = () => {
+    if (!root.classList.contains("opening-wait")) return;
+    root.classList.remove("opening-wait");
+    startOpening();
+  };
+  if (canOpen()) root.classList.add("opening-wait");
+  if (waiting) setTimeout(beginOpening, 1500);
+  else beginOpening();
 
   document.addEventListener("DOMContentLoaded", async () => {
     setLanguage(initial);
@@ -293,5 +328,6 @@
     }
     root.dataset.view = requestedView();
     root.removeAttribute("data-loading");
+    beginOpening();
   });
 })();
