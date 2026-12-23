@@ -9,7 +9,7 @@ window.maxsInzichten = ({ el, link, run, call, show, messageLine, showOverview }
     google: "Google", zoekmachine: "Andere zoekmachine", qr: "QR-code op drukwerk", anders: "Andere website",
   };
   const clicks = {
-    menu: "Menu bekeken", runclub_knop: "Knop Join Max’ Run Club", amsterdam_link: "Link @maxs.amsterdam",
+    menu: "Menu bekeken", runclub_knop: "Knop Join max’ Run Club", amsterdam_link: "Link @maxs.amsterdam",
     runclub_link: "Link @maxs.runclub", kaart: "Adres op de kaart", taal: "Andere taal gekozen",
   };
   const clickColors = { runclub_knop: colors.runclub, runclub_link: colors.runclub, amsterdam_link: colors.amsterdam };

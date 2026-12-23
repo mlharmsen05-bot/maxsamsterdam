@@ -6,8 +6,8 @@ Live sinds 23 december 2026. Deze punten gaan vóór op de eerste opdracht.
 
 - ESTD 2026 staat onder het logo, net als op het "Soon"-scherm.
 - Zelfde openingsanimatie als "Soon": eerst het logo, daarna datum, locatie, adres, prijs en knoppen. Alleen bij het eerste bezoek in een tabblad.
-- Omschrijving NL: "Wij zijn Max’. We brengen mensen samen met Frans-Aziatisch eten, live muziek en een runclub."
-- Omschrijving EN: "We are Max’. We bring people together with French-Asian food, live music and a run club."
+- Omschrijving NL: "Wij zijn max’. We brengen mensen samen met Frans-Aziatisch eten, live muziek en een runclub."
+- Omschrijving EN: "We are max’. We bring people together with French-Asian food, live music and a run club."
 - Onderaan staan dezelfde vier infoblokken als op het "Soon"-scherm. Alleen de laatste regel van POP-UPS wordt "Schuif aan" (EN: "Pull up a chair").
 - De losse runclublink onderaan vervalt.
 
@@ -45,7 +45,7 @@ De regels van het blok RUN CLUB zijn aanpasbaar in het beheer, in NL en EN.
 ## Database
 
 - Bezoekers en ingelogde accounts hebben geen rechten op de tabellen. Alles loopt via functies; elke `admin_`-functie controleert de tabel `admins`.
-- Uitvoeren in de SQL Editor, op volgorde: `supabase/migrations/001` t/m `007`, dan `supabase/beheerder.sql` en `supabase/controle.sql`.
+- Uitvoeren in de SQL Editor, op volgorde: `supabase/migrations/001` t/m `008`, dan `supabase/beheerder.sql` en `supabase/controle.sql`.
 - Pas als `controle.sql` overal "goed" geeft, komen de Project URL en de publishable key in `config.js`. Zolang dat bestand leeg is, toont de site "Soon".
 
 ## Volgorde

@@ -1,5 +1,12 @@
 # maxsamsterdam.nl
 
+## Schrijfwijze van de merknaam
+
+- Schrijf de merknaam altijd met kleine letters en een gekrulde apostrof: `max’`. Ook aan het begin van een zin, in titels, meta-teksten, aria-labels, alt-teksten en het beheer.
+- Amsterdam, Heemskerk en Run Club houden hun hoofdletters: `max’ Amsterdam`, `max’ Run Club`.
+- Korte teksten en knoppen die de site in hoofdletters toont, blijven zo: JOIN MAX’ RUN CLUB. Dat doet de CSS; schrijf in de code gewoon `Join max’ Run Club`.
+- In webadressen en accountnamen valt de apostrof weg: `maxsamsterdam.nl`, `@maxs.amsterdam`.
+
 ## Versienummer van style.css en main.js
 
 Browsers bewaren `style.css` en `main.js`. Zonder nieuw versienummer kan een bezoeker de nieuwe pagina met de oude opmaak zien.
