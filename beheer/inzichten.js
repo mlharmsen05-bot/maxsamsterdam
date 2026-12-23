@@ -360,7 +360,7 @@ window.maxsInzichten = ({ el, link, run, call, show, messageLine, showOverview }
         el("li", {}, "Elke klik telt hoogstens één keer per bezoek."),
         el("li", {}, "Wie vandaag het menu bekijkt en zich morgen aanmeldt, telt als aangemeld zonder menu. We herkennen niemand bij een volgend bezoek."),
         el("li", {}, "Je eigen bezoeken tellen niet mee in een browser waarin je hier bent ingelogd."),
-        el("li", {}, "Zet ", el("b", {}, "?via=instagram"), " achter de link in je Instagram-bio. Dan herken je dat bezoek altijd."),
+        el("li", {}, "Bezoek via de link in je Instagram-bio herkennen we meestal vanzelf. Zet daar gewoon maxsamsterdam.nl neer."),
         el("li", {}, "Zet je ooit een QR-code op een flyer of tafelkaart? Gebruik dan een link met ", el("b", {}, "?via=qr"), ". Zonder QR-code zie je die regel niet."))),
     ));
     document.body.classList.add("dashboard");
