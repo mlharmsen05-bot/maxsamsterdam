@@ -461,12 +461,16 @@ form .button {
   clip-path: inset(50%);
 }
 
-/* Op telefoons vult het eerste scherm zich zonder de voettekst; die komt pas in beeld bij het scrollen. */
+/* Op telefoons staan onderaan het eerste scherm alleen de lijn en de eerste twee kopjes; de rest volgt bij het scrollen. */
 @media (max-width: 767px) {
+  html[data-view] {
+    --peek: 54px;
+  }
+
   html[data-view] body::before {
     grid-area: 1 / 1 / span 2;
-    min-height: calc(100vh - var(--margin) + 4px);
-    min-height: calc(100svh - var(--margin) + 4px);
+    min-height: calc(100vh - var(--margin) - var(--peek));
+    min-height: calc(100svh - var(--margin) - var(--peek));
     content: "";
     pointer-events: none;
   }
@@ -479,6 +483,35 @@ form .button {
 
   html[data-view] header {
     grid-row: 1;
+  }
+
+  footer {
+    row-gap: 32px;
+  }
+
+  footer section:nth-child(-n + 2) h2 {
+    margin-bottom: 18px;
+    white-space: nowrap;
+  }
+}
+
+/* Op lage schermen schuift het eerste scherm iets in elkaar, zodat de lijn in beeld blijft. */
+@media (max-width: 767px) and (max-height: 740px) {
+  html[data-view="event"] main,
+  html[data-view="soon"] main {
+    padding: 16px 0;
+  }
+
+  .view-event {
+    --gap: 20px;
+  }
+
+  .view-event .place {
+    margin-top: 16px;
+  }
+
+  html[data-view="event"] .logo {
+    width: 220px;
   }
 }
 
