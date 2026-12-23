@@ -1,5 +1,5 @@
--- 007: telt @maxs.runclub en @maxs.amsterdam apart, ook per dag.
--- Dit bestand mag je veilig opnieuw uitvoeren. Onderaan verschijnt "gelukt".
+-- 007: telt @maxs.runclub en @maxs.amsterdam apart, en of mensen zich aanmelden na het bekijken van het menu.
+-- Dit bestand mag je veilig opnieuw uitvoeren. Onderaan verschijnt "gelukt met menu".
 
 begin;
 
@@ -10,7 +10,8 @@ set search_path = ''
 as $$
 begin
   if p_action in ('klik', 'instagram', 'runclub', 'runclub_knop', 'runclub_link', 'amsterdam_link', 'kaart', 'menu',
-    'aanmelden', 'op_de_hoogte', 'taal', 'aangemeld', 'te_laat', 'mailinglijst')
+    'aanmelden', 'op_de_hoogte', 'taal', 'aangemeld', 'te_laat', 'mailinglijst',
+    'event_open', 'event_menu', 'menu_knop', 'event_aangemeld', 'aangemeld_na_menu')
   then
     perform private.add_stat('actie', p_action);
   end if;
@@ -64,4 +65,4 @@ $$;
 
 commit;
 
-select 'gelukt' as uitkomst;
+select 'gelukt met menu' as uitkomst;

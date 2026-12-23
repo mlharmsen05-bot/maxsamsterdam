@@ -264,6 +264,8 @@
     });
     if (result === "ok") {
       countAction("aangemeld");
+      if (comparesMenu) countAction("event_aangemeld");
+      if (counted.has("event_menu")) countAction("aangemeld_na_menu");
       finish("done");
     } else if (result === "full") {
       countAction("te_laat");
@@ -353,14 +355,19 @@
   }
 
   // Vernieuwen, teruggaan en terugkomen van een andere pagina van deze site tellen niet als nieuw bezoek.
-  function countVisit() {
-    if (document.hidden) {
-      document.addEventListener("visibilitychange", countVisit, { once: true });
-      return;
-    }
+  function isNewVisit() {
     const navigation = performance.getEntriesByType("navigation")[0];
     const isNew = !navigation || !["reload", "back_forward"].includes(navigation.type);
-    if (isNew && !document.referrer.startsWith(location.origin + "/")) {
+    return isNew && !document.referrer.startsWith(location.origin + "/");
+  }
+
+  function whenVisible(action) {
+    if (document.hidden) document.addEventListener("visibilitychange", () => whenVisible(action), { once: true });
+    else action();
+  }
+
+  function countVisit() {
+    if (isNewVisit()) {
       sendCount("count_visit", { p_source: findSource(), p_device: findDevice(), p_language: root.lang });
     }
     // Zonder ?via= in het adres telt een doorgestuurde link niet als dezelfde bron.
@@ -371,8 +378,19 @@
     }
   }
 
+  // Voor de vraag of het menu helpt bij het aanmelden: alleen nieuwe bezoeken, als er plek is en er echt een menu staat.
+  let comparesMenu = false;
+
+  function startMenuComparison() {
+    comparesMenu = Boolean(currentEvent && !currentEvent.full && (currentEvent.menu_nl || currentEvent.menu_en)) && isNewVisit();
+    if (comparesMenu) whenVisible(() => countAction("event_open"));
+  }
+
   function countView() {
-    if (root.dataset.view === "menu") countAction("menu");
+    if (root.dataset.view === "menu") {
+      countAction("menu");
+      if (comparesMenu && !counted.has("aangemeld")) whenVisible(() => countAction("event_menu"));
+    }
     if (root.dataset.view === "aanmelden") countAction(currentEvent.full ? "op_de_hoogte" : "aanmelden");
   }
 
@@ -390,6 +408,7 @@
       countAction("klik", "taal");
     } else if (target.dataset.open) {
       countAction("klik");
+      if (target.classList.contains("button-menu") && comparesMenu) countAction("menu_knop");
     }
   }
 
@@ -485,7 +504,7 @@
 
     document.addEventListener("click", countClick, { capture: true });
     document.addEventListener("auxclick", countClick, { capture: true });
-    countVisit();
+    whenVisible(countVisit);
 
     if (!waiting) return;
     try {
@@ -496,6 +515,7 @@
     }
     root.dataset.view = requestedView();
     root.removeAttribute("data-loading");
+    startMenuComparison();
     countView();
     beginOpening();
   });

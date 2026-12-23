@@ -230,6 +230,19 @@ html:has(.dashboard) {
   border-radius: 0 4px 4px 0;
 }
 
+.bars li > .muted {
+  grid-column: 1 / -1;
+}
+
+.two {
+  display: grid;
+  gap: 0 48px;
+}
+
+.small {
+  margin-top: 20px;
+}
+
 .split h3 {
   margin-top: 16px;
 }
@@ -316,6 +329,10 @@ html:has(.dashboard) {
 
   .card {
     padding: 20px;
+  }
+
+  .two {
+    grid-template-columns: 1fr 1fr;
   }
 }
 

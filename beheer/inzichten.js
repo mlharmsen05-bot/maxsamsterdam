@@ -1,7 +1,7 @@
 // Dashboard met totalen per dag, zonder gegevens over personen. beheer.js geeft de hulpfuncties mee.
 window.maxsInzichten = ({ el, link, run, call, show, messageLine, showOverview }) => {
   const colors = {
-    visits: "#257de0", runclub: "#f47230", amsterdam: "#00b894",
+    visits: "#257de0", runclub: "#f47230", amsterdam: "#00b894", menu: "#6a4ce2",
     telefoon: "#6a4ce2", computer: "#f2a600", tablet: "#ee7fac", nl: "#6a4ce2", en: "#f2a600",
   };
   const sources = {
@@ -233,6 +233,46 @@ window.maxsInzichten = ({ el, link, run, call, show, messageLine, showOverview }
     .filter((row) => row.value > 0)
     .sort((a, b) => b.value - a.value);
 
+  // Melden mensen die het menu bekijken zich vaker aan dan mensen die dat niet doen?
+  function menuCard(action) {
+    const viewers = action("event_menu");
+    const others = Math.max(0, action("event_open") - viewers);
+    const after = action("aangemeld_na_menu");
+    const without = Math.max(0, action("event_aangemeld") - after);
+    if (!action("event_open")) {
+      return card("", "Helpt het menu bij het aanmelden?", null,
+        el("p", { className: "muted empty" }, "Dit vult zich zodra er een event met een menu online staat en er nog plek is."));
+    }
+    const rate = (part, whole) => (whole ? Math.min(100, (part / whole) * 100) : 0);
+    const groups = [
+      { label: "Bekeken het menu", people: viewers, signed: after, color: colors.menu },
+      { label: "Bekeken het menu niet", people: others, signed: without, color: colors.visits },
+    ];
+    const highest = Math.max(1, ...groups.map((item) => rate(item.signed, item.people)));
+    const compare = el("ul", { className: "bars" }, ...groups.map(({ label, people, signed, color }) => {
+      const bar = el("div", { className: "bar" });
+      bar.style.width = `${(rate(signed, people) / highest) * 100}%`;
+      bar.style.background = color;
+      return el("li", {}, el("span", {}, label), el("b", {}, people ? `${Math.round(rate(signed, people))}% meldt zich aan` : "Nog niemand"),
+        el("div", { className: "track" }, bar),
+        el("span", { className: "muted" }, `${number(signed)} van de ${number(people)} bezoeken`));
+    }));
+    const steps = [
+      { label: "Menu bekeken", value: viewers, color: colors.menu },
+      { label: "Tikte daar op Aanmelden", value: action("menu_knop"), color: colors.menu },
+      { label: "Aangemeld na het menu", value: after, color: colors.menu },
+    ];
+    const signups = after + without;
+    return card("", "Helpt het menu bij het aanmelden?",
+      signups ? `${number(after)} van de ${number(signups)} aanmeldingen (${percent(after, signups)}) bekeken eerst het menu.` : "Nog geen aanmeldingen in deze periode.",
+      el("div", { className: "two" },
+        el("div", {}, el("h3", {}, "Wie meldt zich vaker aan?"), compare),
+        el("div", {}, el("h3", {}, "Van menu naar aanmelding"), bars(steps, viewers, "", Math.max(1, viewers)))),
+      el("p", { className: "muted small" }, signups < 30
+        ? "Er zijn nog weinig aanmeldingen. Trek pas conclusies bij minstens 30 aanmeldingen."
+        : "Dit laat een verband zien, geen bewijs: wie al wil komen, bekijkt misschien ook eerder het menu."));
+  }
+
   async function showStats(period = 30) {
     // De vorige periode is het verschil tussen de dubbele en de enkele periode.
     const comparable = period * 2 <= 366;
@@ -305,6 +345,7 @@ window.maxsInzichten = ({ el, link, run, call, show, messageLine, showOverview }
         table([period > 90 ? "Maand" : "Dag", "Bezoeken", "@maxs.runclub", "@maxs.amsterdam"], points.map((point) => [point.label, number(point.visits), number(point.runclub), number(point.amsterdam)]))),
       card("side", "Van bezoek naar aanmelding", "Percentage van alle bezoeken", bars(funnel, visits, "", Math.max(1, visits)),
         el("h3", {}, "Als de pop-up vol is"), bars(full, visits, "", Math.max(1, visits))),
+      menuCard(action),
       card("third", "Hoe ze ons vinden", null, bars(ranked(sources, bron, () => colors.visits), visits, "Nog niets geteld.")),
       card("third", "Waar ze op klikken", null,
         clickRows.length ? legend([[colors.runclub, "Naar @maxs.runclub"], [colors.amsterdam, "Naar @maxs.amsterdam"], [colors.visits, "Blijft op de site of kaart"]]) : null,
@@ -317,6 +358,7 @@ window.maxsInzichten = ({ el, link, run, call, show, messageLine, showOverview }
       card("half", "Goed om te weten", null, el("ul", { className: "notes" },
         el("li", {}, "Dit zijn bezoeken, geen unieke personen. Wie twee keer langskomt, telt twee keer."),
         el("li", {}, "Elke klik telt hoogstens één keer per bezoek."),
+        el("li", {}, "Wie vandaag het menu bekijkt en zich morgen aanmeldt, telt als aangemeld zonder menu. We herkennen niemand bij een volgend bezoek."),
         el("li", {}, "Je eigen bezoeken tellen niet mee in een browser waarin je hier bent ingelogd."),
         el("li", {}, "Zet ", el("b", {}, "?via=instagram"), " achter de link in je Instagram-bio. Dan herken je dat bezoek altijd."),
         el("li", {}, "Zet je ooit een QR-code op een flyer of tafelkaart? Gebruik dan een link met ", el("b", {}, "?via=qr"), ". Zonder QR-code zie je die regel niet."))),
