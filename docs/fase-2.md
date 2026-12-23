@@ -1,6 +1,6 @@
 # Afspraken voor fase 2
 
-Nog niet gebouwd. Deze punten gaan vóór op de eerste opdracht.
+Gebouwd op een aparte branch, nog niet live. Deze punten gaan vóór op de eerste opdracht.
 
 ## Eventscherm
 
@@ -25,6 +25,19 @@ Dan staat er precies het "Soon"-scherm uit fase 1.
 ## Beheer
 
 De regels van het blok RUN CLUB zijn aanpasbaar in het beheer, in NL en EN.
+
+## Keuzes
+
+- Aanmelden kan tot het event vol is, en uiterlijk tot de eindtijd.
+- Het menu heeft een veld voor NL en een voor EN. Er is geen vertaaldienst: de eigenaar laat het menu door Claude vertalen en controleren en plakt het in het beheer. Is EN leeg, dan verschijnt de Nederlandse tekst.
+- Het pop-upnummer op "Soon" springt na de eindtijd van een pop-up naar het volgende nummer. Een zelf ingevuld nummer geldt tot er weer een pop-up voorbij is.
+- Heeft een event een menu, dan staat in het infoblok "Bekijk het menu" (EN: "See the menu") in plaats van "Volgt binnenkort".
+
+## Database
+
+- Bezoekers en ingelogde accounts hebben geen rechten op de tabellen. Alles loopt via functies; elke `admin_`-functie controleert de tabel `admins`.
+- Uitvoeren in de SQL Editor, op volgorde: `supabase/migrations/001` t/m `004`, dan `supabase/beheerder.sql` en `supabase/controle.sql`.
+- Pas als `controle.sql` overal "goed" geeft, komen de Project URL en de publishable key in `config.js`. Zolang dat bestand leeg is, toont de site "Soon".
 
 ## Volgorde
 

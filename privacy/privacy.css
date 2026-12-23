@@ -1,0 +1,19 @@
+main {
+  display: block;
+  align-self: start;
+  max-width: 640px;
+  text-align: left;
+}
+
+h2 {
+  margin-top: 32px;
+  font-size: inherit;
+}
+
+main p {
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}

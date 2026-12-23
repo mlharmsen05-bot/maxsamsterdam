@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="nl" data-view="soon">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,18 +24,23 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2026-12-23-1">
-  <script src="main.js?v=2026-12-23-1"></script>
+  <link rel="stylesheet" href="style.css?v=2026-12-23-2">
+  <script src="config.js?v=2026-12-23-2"></script>
+  <script src="main.js?v=2026-12-23-2"></script>
 </head>
 <body>
   <header>
-    <p>Pop-up 01</p>
+    <p>Pop-up <span data-number>01</span></p>
     <div class="languages" role="group" aria-label="Taal / Language">
       <button type="button" data-lang="nl" aria-label="NL, Nederlands" aria-pressed="true">NL</button><span aria-hidden="true">/</span><button type="button" data-lang="en" aria-label="EN, English" aria-pressed="false">EN</button>
     </div>
-    <p class="intro">
+    <p class="intro when-soon">
       <span lang="nl">Wij zijn Max’. We brengen mensen samen. Nu met een runclub in Heemskerk, straks met Frans-Aziatische pop-ups en live muziek.</span>
       <span lang="en">We are Max’. We bring people together. Now with a run club in Heemskerk, soon with French-Asian pop-ups and live music.</span>
+    </p>
+    <p class="intro when-event">
+      <span lang="nl">Wij zijn Max’. We brengen mensen samen met Frans-Aziatisch eten, live muziek en een runclub.</span>
+      <span lang="en">We are Max’. We bring people together with French-Asian food, live music and a run club.</span>
     </p>
   </header>
   <main>
@@ -45,29 +50,65 @@
       <p class="display">Soon</p>
       <a class="button button-large button-runclub" href="https://www.instagram.com/maxs.runclub">Join Max’ Run Club</a>
     </div>
+    <div class="view view-event">
+      <p class="estd">Estd 2026</p>
+      <h2 class="display" data-field="date"></h2>
+      <p class="place" data-field="venue"></p>
+      <p class="address"><a data-field="address"></a></p>
+      <p class="price" data-field="price"></p>
+      <div class="actions">
+        <a class="button when-open" href="#aanmelden" data-open="aanmelden"><span lang="nl">Aanmelden</span><span lang="en">Sign up</span></a>
+        <p class="sold-out when-full"><span lang="nl">Vol</span><span lang="en">Fully booked</span></p>
+        <a class="button button-runclub" href="https://www.instagram.com/maxs.runclub">Join Max’ Run Club</a>
+      </div>
+    </div>
+    <div class="view view-aanmelden">
+      <h2 class="place" tabindex="-1" data-title="aanmelden"><span data-field="date"></span><br><span data-field="venue"></span></h2>
+      <form novalidate data-form>
+        <label for="naam"><span lang="nl">Naam</span><span lang="en">Name</span></label>
+        <input id="naam" name="name" type="text" maxlength="100" autocomplete="name" required>
+        <label for="email"><span lang="nl">E-mail</span><span lang="en">Email</span></label>
+        <input id="email" name="email" type="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" required>
+        <label for="personen"><span lang="nl">Aantal personen</span><span lang="en">Number of people</span></label>
+        <input id="personen" name="guests" type="number" min="1" max="6" step="1" inputmode="numeric" value="1" required>
+        <div class="trap" aria-hidden="true">
+          <label for="controle">Laat dit veld leeg</label>
+          <input id="controle" name="controle" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <p class="small"><span lang="nl">We gebruiken je gegevens alleen voor deze pop-up. <a href="privacy/" target="_blank" rel="noopener">Privacy</a></span><span lang="en">We only use your details for this pop-up. <a href="privacy/?lang=en" target="_blank" rel="noopener">Privacy</a></span></p>
+        <p class="message" role="alert" data-message></p>
+        <button class="button" type="submit"><span lang="nl">Verstuur</span><span lang="en">Send</span></button>
+      </form>
+      <p class="done" tabindex="-1" data-done hidden><span lang="nl">Je staat op de lijst. Tot dan!</span><span lang="en">You’re on the list. See you there!</span></p>
+      <a class="back tap" href="./" data-back><span lang="nl">Terug</span><span lang="en">Back</span></a>
+    </div>
     <div class="view view-menu">
-      <h2 class="display" tabindex="-1" data-menu-title>Menu</h2>
-      <p class="notice"><span lang="nl">Volgt binnenkort</span><span lang="en">Coming soon</span></p>
-      <a class="button button-large button-runclub" href="https://www.instagram.com/maxs.runclub">Join Max’ Run Club</a>
+      <h2 class="display" tabindex="-1" data-title="menu">Menu</h2>
+      <p class="notice when-no-menu"><span lang="nl">Volgt binnenkort</span><span lang="en">Coming soon</span></p>
+      <p class="menu-text when-menu" data-field="menu"></p>
+      <a class="button button-large button-runclub when-soon" href="https://www.instagram.com/maxs.runclub">Join Max’ Run Club</a>
+      <a class="button button-menu when-event when-open" href="#aanmelden" data-open="aanmelden"><span lang="nl">Aanmelden</span><span lang="en">Sign up</span></a>
       <a class="back tap" href="./" data-back><span lang="nl">Terug</span><span lang="en">Back</span></a>
     </div>
   </main>
   <footer>
     <section>
       <h2>Run Club</h2>
-      <p>Heemskerk</p>
-      <p><span lang="nl">In het weekend</span><span lang="en">On weekends</span></p>
-      <p><span lang="nl">Eerste run volgt</span><span lang="en">First run coming soon</span></p>
+      <p data-runclub>Heemskerk</p>
+      <p data-runclub><span lang="nl">In het weekend</span><span lang="en">On weekends</span></p>
+      <p data-runclub><span lang="nl">Eerste run volgt</span><span lang="en">First run coming soon</span></p>
     </section>
     <section>
       <h2>Pop-ups</h2>
       <p><span lang="nl">Frans-Aziatisch eten</span><span lang="en">French-Asian food</span></p>
       <p><span lang="nl">Live muziek, dan een dj</span><span lang="en">Live music, then a DJ</span></p>
-      <p><span lang="nl">Eerste datum volgt</span><span lang="en">First date coming soon</span></p>
+      <p class="when-event"><span lang="nl">Schuif aan</span><span lang="en">Pull up a chair</span></p>
+      <p class="when-soon"><span lang="nl">Eerste datum volgt</span><span lang="en">First date coming soon</span></p>
     </section>
     <section>
-      <h2><a class="tap" href="#menu" data-open-menu>Menu</a></h2>
-      <p><span lang="nl">Volgt binnenkort</span><span lang="en">Coming soon</span></p>
+      <h2><a class="tap" href="#menu" data-open="menu">Menu</a></h2>
+      <p class="when-no-menu"><span lang="nl">Volgt binnenkort</span><span lang="en">Coming soon</span></p>
+      <p class="when-menu"><span lang="nl">Bekijk het menu</span><span lang="en">See the menu</span></p>
     </section>
     <section>
       <h2><span lang="nl">Als eerste erbij zijn?</span><span lang="en">Want to be first?</span></h2>
