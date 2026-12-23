@@ -33,6 +33,7 @@
   }
 
   function show(...children) {
+    document.body.classList.remove("dashboard");
     screen.replaceChildren(...children.filter((child) => child !== null));
     window.scrollTo(0, 0);
   }
@@ -222,7 +223,7 @@
       ...(rows.length ? rows : [el("p", { className: "row" }, "Nog geen events.")]),
       el("button", { type: "button", className: "button", onclick: () => showForm(null, data) }, "Nieuw event"),
       el("div", { className: "links" }, link("Mailinglijst", (click) => run(click.currentTarget, message, showContacts)),
-        link("Inzichten", (click) => run(click.currentTarget, message, () => showStats(30)))),
+        link("Inzichten", (click) => run(click.currentTarget, message, () => showStats()))),
       settingsForm(data),
     );
   }
@@ -428,156 +429,7 @@
     );
   }
 
-  // Inzichten: totalen per dag, zonder gegevens over personen
-
-  const statLabels = {
-    bron: [
-      ["direct", "Rechtstreeks of onbekend"], ["instagram", "Instagram"], ["facebook", "Facebook"], ["tiktok", "TikTok"],
-      ["whatsapp", "WhatsApp"], ["google", "Google"], ["zoekmachine", "Andere zoekmachine"], ["qr", "QR-code"], ["anders", "Andere website"],
-    ],
-    klik: [
-      ["runclub_knop", "Knop Join Max’ Run Club"], ["runclub_link", "Link @maxs.runclub"], ["amsterdam_link", "Link @maxs.amsterdam"],
-      ["menu", "Menu bekeken"], ["kaart", "Adres op de kaart"], ["taal", "Andere taal gekozen"],
-    ],
-    aanmelden: [
-      ["aanmelden", "Aanmeldformulier geopend"], ["aangemeld", "Aangemeld"], ["te_laat", "Te laat, pop-up was vol"],
-      ["op_de_hoogte", "Houd me op de hoogte geopend"], ["mailinglijst", "Op de mailinglijst gezet"],
-    ],
-    apparaat: [["telefoon", "Telefoon"], ["computer", "Computer"], ["tablet", "Tablet"]],
-    taal: [["nl", "Nederlands"], ["en", "Engels"]],
-  };
-  const number = new Intl.NumberFormat("nl-NL");
-  const percent = (part, whole) => (whole ? `${Math.round((part / whole) * 100)}%` : "0%");
-  const dayName = (day, options) => new Date(`${day}T12:00:00Z`).toLocaleDateString("nl-NL", { timeZone: "UTC", ...options });
-
-  function figure(label, value, note) {
-    return el("div", {}, el("p", {}, label), el("p", { className: "figure" }, value), el("p", { className: "typed small-note" }, note));
-  }
-
-  function barList(title, labels, counts, visits, sort) {
-    const rows = labels.map(([key, label]) => [label, counts[key] || 0]);
-    if (sort) rows.sort((a, b) => b[1] - a[1]);
-    const shown = sort ? rows.filter(([, value]) => value > 0) : rows;
-    const highest = Math.max(1, ...shown.map(([, value]) => value));
-    return el("section", {}, el("h2", {}, title), ...(shown.length ? shown.map(([label, value]) => {
-      const bar = el("div", { className: "bar" });
-      bar.style.width = `${(value / highest) * 100}%`;
-      return el("div", { className: "bar-row" },
-        el("span", { className: "typed" }, label),
-        el("span", {}, `${number.format(value)} / ${percent(value, visits)}`),
-        el("div", { className: "track" }, bar));
-    }) : [el("p", { className: "typed" }, "Nog niets geteld.")]));
-  }
-
-  // Staafjes met een aflezing erboven: wijs een staafje aan, tik erop of gebruik de pijltjestoetsen.
-  function columnChart(title, points, tableHead) {
-    const highest = Math.max(1, ...points.map((point) => point.value));
-    const total = points.reduce((sum, point) => sum + point.value, 0);
-    const idle = `Hoogste: ${number.format(Math.max(...points.map((point) => point.value)))}`;
-    const readout = el("p", { className: "typed" }, idle);
-    let active = -1;
-    const columns = points.map((point) => {
-      const fill = el("div", { className: "fill" });
-      fill.style.height = `${(point.value / highest) * 100}%`;
-      return el("div", { className: "column" }, fill);
-    });
-    const select = (index) => {
-      columns[active]?.classList.remove("active");
-      active = index;
-      columns[active]?.classList.add("active");
-      readout.textContent = points[active] ? `${points[active].label}: ${number.format(points[active].value)}` : idle;
-    };
-    const plot = el("div", {
-      className: "plot", tabIndex: 0, role: "img",
-      "aria-label": `${title}, totaal ${number.format(total)}. De cijfers staan in de tabel hieronder.`,
-      onpointermove: (event) => {
-        const box = plot.getBoundingClientRect();
-        const index = Math.floor(((event.clientX - box.left) / box.width) * points.length);
-        select(Math.min(points.length - 1, Math.max(0, index)));
-      },
-      onpointerleave: () => select(-1),
-      onblur: () => select(-1),
-      onkeydown: (event) => {
-        const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-        if (!step) return;
-        event.preventDefault();
-        select(Math.min(points.length - 1, Math.max(0, active < 0 ? points.length - 1 : active + step)));
-      },
-    }, ...columns);
-    return el("section", {}, el("h2", {}, title), readout, plot,
-      el("div", { className: "axis" }, el("span", {}, points[0].short), el("span", {}, points.at(-1).short)),
-      el("details", {}, el("summary", {}, "Bekijk als tabel"),
-        el("table", {},
-          el("thead", {}, el("tr", {}, ...tableHead.map((text) => el("th", { scope: "col" }, text)))),
-          el("tbody", {}, ...points.map((point) => el("tr", {},
-            el("td", {}, point.label), el("td", {}, number.format(point.value)),
-            ...(point.extra === undefined ? [] : [el("td", {}, number.format(point.extra))])))))));
-  }
-
-  function dayPoints(days) {
-    if (days.length <= 90) {
-      return days.map(({ day, visits, instagram }) => ({
-        label: dayName(day, { weekday: "short", day: "numeric", month: "long" }),
-        short: dayName(day, { day: "numeric", month: "short" }),
-        value: visits, extra: instagram,
-      }));
-    }
-    const months = new Map();
-    days.forEach(({ day, visits, instagram }) => {
-      const key = day.slice(0, 7);
-      const month = months.get(key) || {
-        label: dayName(day, { month: "long", year: "numeric" }), short: dayName(day, { month: "short", year: "numeric" }), value: 0, extra: 0,
-      };
-      month.value += visits;
-      month.extra += instagram;
-      months.set(key, month);
-    });
-    return [...months.values()];
-  }
-
-  async function showStats(period) {
-    const data = await call("admin_stats", { p_days: period });
-    const message = messageLine();
-    const { bezoek = {}, bron = {}, apparaat = {}, taal = {}, uur = {}, actie = {} } = data.totals;
-    const visits = bezoek.totaal || 0;
-    const share = (value) => `${percent(value || 0, visits)} van de bezoeken`;
-    const previous = data.previous_visits;
-    const change = previous ? Math.round(((visits - previous) / previous) * 100) : null;
-    const compared = change === null
-      ? (data.first_day ? `Geteld sinds ${dayName(data.first_day, { day: "numeric", month: "long", year: "numeric" })}` : "Nog niets geteld")
-      : `${change > 0 ? "+" : ""}${change}% t.o.v. de periode ervoor`;
-    const hours = Array.from({ length: 24 }, (_, hour) => {
-      const key = String(hour).padStart(2, "0");
-      return { label: `${key}:00 tot ${String(hour + 1).padStart(2, "0")}:00`, short: `${key}:00`, value: uur[key] || 0 };
-    });
-    const periods = [[7, "7 dagen"], [30, "30 dagen"], [90, "90 dagen"], [365, "Jaar"]].map(([days, label]) => {
-      const button = link(label, (click) => run(click.currentTarget, message, () => showStats(days)));
-      button.setAttribute("aria-pressed", String(days === period));
-      return button;
-    });
-
-    show(
-      el("h1", {}, "Inzichten"),
-      el("div", { className: "links" }, link("Terug", () => run(null, message, showOverview))),
-      el("div", { className: "links periods", role: "group", "aria-label": "Periode" }, ...periods),
-      message,
-      el("div", { className: "figures" },
-        figure("Bezoeken", number.format(visits), compared),
-        figure("Naar Instagram", number.format(actie.instagram || 0), share(actie.instagram)),
-        figure("Aangemeld", number.format(actie.aangemeld || 0), share(actie.aangemeld)),
-        figure("Klikte ergens op", number.format(actie.klik || 0), share(actie.klik))),
-      columnChart(period > 90 ? "Bezoeken per maand" : "Bezoeken per dag", dayPoints(data.days), [period > 90 ? "Maand" : "Dag", "Bezoeken", "Naar Instagram"]),
-      barList("Hoe ze ons vinden", statLabels.bron, bron, visits, true),
-      barList("Waar ze op klikken", statLabels.klik, actie, visits, true),
-      barList("Aanmelden", statLabels.aanmelden, actie, visits, false),
-      columnChart("Hoe laat", hours, ["Uur", "Bezoeken"]),
-      barList("Apparaat", statLabels.apparaat, apparaat, visits, true),
-      barList("Taal bij binnenkomst", statLabels.taal, taal, visits, true),
-      el("h2", {}, "Goed om te weten"),
-      el("p", { className: "typed" }, "Dit zijn bezoeken, geen unieke personen: wie twee keer langskomt, telt twee keer. Elke klik telt één keer per bezoek. Je eigen bezoeken tellen niet mee in een browser waarin je hier bent ingelogd."),
-      el("p", { className: "typed" }, "Zet achter de link in je Instagram-bio ?via=instagram en in een QR-code ?via=qr. Dan zie je precies hoeveel mensen daarvandaan komen."),
-    );
-  }
+  const showStats = window.maxsInzichten({ el, link, run, call, show, messageLine, showOverview });
 
   // Start
 

@@ -37,6 +37,7 @@ De regels van het blok RUN CLUB zijn aanpasbaar in het beheer, in NL en EN.
 - De mailinglijst staat los van de gastenlijst en wordt niet na 30 dagen gewist. De site verstuurt zelf geen mail. Verandert de toestemmingstekst, pas die dan aan in `index.html` en in `stay_informed`.
 - Past alleen het gekozen aantal personen niet meer, dan blijft het formulier staan, zodat iemand een kleiner aantal kan kiezen.
 - De site telt bezoeken en kliks als totalen per dag in de tabel `stats`, zonder cookies, IP-adressen of kenmerken van een bezoeker. Unieke bezoekers zijn daardoor bewust niet te meten. Links met `?via=instagram` of `?via=qr` maken de herkomst zichtbaar.
+- Het dashboard Inzichten in het beheer mag afwijken van de merkkleuren, zodat de cijfers duidelijk zijn. De rest van de site en het beheer niet.
 - De openingsanimatie wacht tot de pagina echt zichtbaar is, omdat browsers een pagina soms vooraf laden.
 - Contact op de privacypagina is voorlopig Instagram (@maxs.amsterdam). Later vervangen door een e-mailadres.
 
