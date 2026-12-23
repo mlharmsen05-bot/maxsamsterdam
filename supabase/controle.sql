@@ -23,6 +23,13 @@ with tabellen as (
     (6, 'Er is precies één beheerder', (select count(*) from public.admins) = 1),
     (7, 'Er is precies één account', (select count(*) from auth.users) = 1),
     (8, 'Het automatisch opschonen is ingepland', exists (
-      select 1 from cron.job where jobname = 'aanmeldingen-opschonen' and active))
+      select 1 from cron.job where jobname = 'aanmeldingen-opschonen' and active)),
+    (9, 'Bestand 003 is uitgevoerd: de beheerfuncties bestaan', (select count(*) from functies
+      where proname like 'admin\_%') = 8 and to_regprocedure('private.delete_expired_signups()') is not null)
 )
-select nr, controle, case when goed then 'goed' else 'FOUT' end as uitkomst from controles order by nr;
+select nr, controle, case when goed then 'goed' else 'FOUT' end as uitkomst,
+  case nr
+    when 6 then (select count(*) from public.admins)
+    when 7 then (select count(*) from auth.users)
+  end as aantal
+from controles order by nr;
