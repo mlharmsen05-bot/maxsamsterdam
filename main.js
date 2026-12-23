@@ -23,6 +23,11 @@
       "Please check your name, email address and number of people (1 to 6).",
     ],
     closed: ["Aanmelden is gesloten.", "Sign-up is closed."],
+    invalid_updates: [
+      "Controleer je e-mailadres en vink het vakje aan.",
+      "Please check your email address and tick the box.",
+    ],
+    busy: ["Dat lukt nu even niet. Probeer het later opnieuw.", "That didn’t work. Please try again later."],
     offline: ["Geen verbinding. Probeer het opnieuw.", "No connection. Please try again."],
   };
 
@@ -81,9 +86,7 @@
   // Schermen: soon, event, aanmelden en menu.
   function requestedView() {
     if (location.hash === "#menu") return "menu";
-    if (location.hash === "#aanmelden" && currentEvent) {
-      if (!currentEvent.full || root.dataset.view === "aanmelden") return "aanmelden";
-    }
+    if (location.hash === "#aanmelden" && currentEvent) return "aanmelden";
     return currentEvent ? "event" : "soon";
   }
 
@@ -172,21 +175,68 @@
     const background = getComputedStyle(root).getPropertyValue("--bg").trim();
     $('meta[name="theme-color"]').content = background;
     currentEvent = event;
+    if (event.full) showPart("updates");
   }
 
-  function showMessage(key) {
-    const element = $("[data-message]");
+  function showMessage(form, key) {
+    const element = form.querySelector("[data-message]");
     if (key) setText(element, ...messages[key]);
     else element.replaceChildren();
   }
 
+  // Toont een van de delen van het aanmeldscherm: form, done, updates of updates-done.
+  function showPart(name) {
+    ["form", "done", "updates", "updates-done"].forEach((part) => {
+      $(`[data-${part}]`).hidden = part !== name;
+    });
+  }
+
   function resetForm() {
     const form = $("[data-form]");
-    showMessage(null);
-    if (!form.hidden) return;
-    form.reset();
-    form.hidden = false;
-    $("[data-done]").hidden = true;
+    const updates = $("[data-updates]");
+    showMessage(form, null);
+    showMessage(updates, null);
+    if (form.hidden) form.reset();
+    updates.reset();
+    showPart(currentEvent.full ? "updates" : "form");
+  }
+
+  // Geen plek meer: vraag of we iemand op de hoogte mogen houden.
+  function offerUpdates(email) {
+    currentEvent.full = true;
+    root.toggleAttribute("data-full", true);
+    $("[data-updates]").elements.email.value = email;
+    showPart("updates");
+    window.scrollTo(0, 0);
+    $("[data-lead]").focus({ preventScroll: true });
+  }
+
+  const isEmail = (value) => /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(value.trim());
+
+  // Markeert foute velden, meldt dat en zet de cursor in het eerste foute veld.
+  function isValid(form, checks, key) {
+    checks.forEach(([input, valid]) => input.setAttribute("aria-invalid", String(!valid)));
+    const wrong = checks.find(([, valid]) => !valid);
+    showMessage(form, wrong ? key : null);
+    wrong?.[0].focus();
+    return !wrong;
+  }
+
+  async function send(button, name, body) {
+    if (preview) return "ok";
+    button.disabled = true;
+    try {
+      return await call(name, body, 10000);
+    } catch {
+      return "offline";
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function finish(part) {
+    showPart(part);
+    $(`[data-${part}]`).focus();
   }
 
   async function submitForm(event) {
@@ -196,46 +246,47 @@
     const button = form.querySelector("button");
     if (button.disabled) return;
 
-    const checks = [
+    const valid = isValid(form, [
       [name, name.value.trim() !== ""],
-      [email, /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email.value.trim())],
+      [email, isEmail(email.value)],
       [guests, /^[1-6]$/.test(guests.value.trim())],
-    ];
-    checks.forEach(([input, valid]) => input.setAttribute("aria-invalid", String(!valid)));
-    const wrong = checks.find(([, valid]) => !valid);
-    showMessage(wrong ? "invalid" : null);
-    if (wrong) {
-      wrong[0].focus();
-      return;
-    }
+    ], "invalid");
+    if (!valid) return;
 
-    button.disabled = true;
-    let result;
-    try {
-      result = preview ? "ok" : await call("sign_up", {
-        p_event: currentEvent.id,
-        p_name: name.value,
-        p_email: email.value,
-        p_guests: Number(guests.value),
-        p_language: root.lang,
-        p_check: controle.value,
-      }, 10000);
-    } catch {
-      result = "offline";
-    }
-    button.disabled = false;
+    const result = await send(button, "sign_up", {
+      p_event: currentEvent.id,
+      p_name: name.value,
+      p_email: email.value,
+      p_guests: Number(guests.value),
+      p_language: root.lang,
+      p_check: controle.value,
+    });
+    if (result === "ok") finish("done");
+    else if (result === "full") offerUpdates(email.value);
+    else showMessage(form, messages[result] ? result : "invalid");
+  }
 
-    if (result === "ok") {
-      form.hidden = true;
-      $("[data-done]").hidden = false;
-      $("[data-done]").focus();
-      return;
-    }
-    if (result === "full") {
-      currentEvent.full = true;
-      root.toggleAttribute("data-full", true);
-    }
-    showMessage(messages[result] ? result : "invalid");
+  async function submitUpdates(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const { email, akkoord, controle } = form.elements;
+    const button = form.querySelector("button");
+    if (button.disabled) return;
+
+    const valid = isValid(form, [
+      [email, isEmail(email.value)],
+      [akkoord, akkoord.checked],
+    ], "invalid_updates");
+    if (!valid) return;
+
+    const result = await send(button, "stay_informed", {
+      p_email: email.value,
+      p_language: root.lang,
+      p_consent: akkoord.checked,
+      p_check: controle.value,
+    });
+    if (result === "ok") finish("updates-done");
+    else showMessage(form, result === "busy" || result === "offline" ? result : "invalid_updates");
   }
 
   // Openingsanimatie: alleen bij het eerste bezoek in dit tabblad, op "Soon" en het eventscherm.
@@ -243,15 +294,18 @@
     if (preview || ["#menu", "#aanmelden"].includes(location.hash)) return false;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
     try {
-      if (sessionStorage.getItem("opening")) return false;
-      sessionStorage.setItem("opening", "1");
+      return !sessionStorage.getItem("opening");
     } catch {
-      // Opslag is geblokkeerd: de animatie speelt dan bij elk bezoek.
+      return true; // Opslag is geblokkeerd: de animatie speelt dan bij elk bezoek.
     }
-    return true;
   }
 
   function startOpening() {
+    try {
+      sessionStorage.setItem("opening", "1");
+    } catch {
+      // Opslag is geblokkeerd.
+    }
     const events = ["click", "keydown", "wheel", "touchmove", "popstate"];
     const stop = () => {
       root.classList.remove("opening");
@@ -275,6 +329,11 @@
   // van maat of kleur verandert. Duurt dat te lang, dan begint het logo alvast.
   const beginOpening = () => {
     if (!root.classList.contains("opening-wait")) return;
+    // Browsers laden een pagina soms al onzichtbaar. Begin pas als iemand echt kijkt.
+    if (document.hidden) {
+      document.addEventListener("visibilitychange", beginOpening, { once: true });
+      return;
+    }
     root.classList.remove("opening-wait");
     startOpening();
   };
@@ -318,6 +377,7 @@
 
     window.addEventListener("popstate", changeView);
     $("[data-form]").addEventListener("submit", submitForm);
+    $("[data-updates]").addEventListener("submit", submitUpdates);
 
     if (!waiting) return;
     try {

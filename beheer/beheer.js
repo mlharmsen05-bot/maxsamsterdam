@@ -221,6 +221,7 @@
       el("h1", {}, "Events"), expired, message,
       ...(rows.length ? rows : [el("p", { className: "row" }, "Nog geen events.")]),
       el("button", { type: "button", className: "button", onclick: () => showForm(null, data) }, "Nieuw event"),
+      el("div", { className: "links" }, link("Mailinglijst", (click) => run(click.currentTarget, message, showContacts))),
       settingsForm(data),
     );
   }
@@ -355,18 +356,21 @@
     return `"${text.replaceAll('"', '""')}"`;
   }
 
-  function downloadCsv(event, signups) {
-    const rows = [
-      ["Naam", "E-mail", "Personen", "Taal", "Aangemeld op"],
-      ...signups.map((signup) => [signup.name, signup.email, signup.guests, signup.language.toUpperCase(), signup.created]),
-    ];
+  function downloadCsv(filename, rows) {
     const text = "\uFEFF" + rows.map((row) => row.map(csvCell).join(";")).join("\r\n");
     const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
-    const anchor = el("a", { href: url, download: `maxs-popup-${String(event.number).padStart(2, "0")}.csv` });
+    const anchor = el("a", { href: url, download: filename });
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  function downloadSignups(event, signups) {
+    downloadCsv(`maxs-popup-${String(event.number).padStart(2, "0")}.csv`, [
+      ["Naam", "E-mail", "Personen", "Taal", "Aangemeld op"],
+      ...signups.map((signup) => [signup.name, signup.email, signup.guests, signup.language.toUpperCase(), signup.created]),
+    ]);
   }
 
   async function showSignups(event) {
@@ -378,7 +382,7 @@
       el("p", {}, `${total} van ${event.capacity} personen`),
       el("div", { className: "links" },
         link("Terug", () => run(null, message, showOverview)),
-        signups.length ? link("Download CSV", () => downloadCsv(event, signups)) : null),
+        signups.length ? link("Download CSV", () => downloadSignups(event, signups)) : null),
       message,
       ...(signups.length ? signups.map((signup) => el("div", { className: "row" },
         el("p", { className: "typed" }, signup.name),
@@ -391,6 +395,35 @@
             await showSignups(event);
           });
         }))) : [el("p", { className: "row" }, "Nog geen aanmeldingen.")]),
+    );
+  }
+
+  // Mailinglijst: mensen die toestemming gaven voor nieuws
+
+  async function showContacts() {
+    const contacts = await call("admin_contacts");
+    const message = messageLine();
+    show(
+      el("h1", {}, "Mailinglijst"),
+      el("p", {}, `${contacts.length} ${contacts.length === 1 ? "adres" : "adressen"}`),
+      el("p", { className: "typed" }, "Deze mensen gaven toestemming voor nieuws over pop-ups en ontwikkelingen. Zet adressen bij het mailen altijd in BCC en schrijf erbij hoe iemand zich afmeldt. Meldt iemand zich af? Verwijder het adres dan hier."),
+      el("div", { className: "links" },
+        link("Terug", () => run(null, message, showOverview)),
+        contacts.length ? link("Download CSV", () => downloadCsv("maxs-mailinglijst.csv", [
+          ["E-mail", "Taal", "Toestemming op"],
+          ...contacts.map((contact) => [contact.email, contact.language.toUpperCase(), contact.created]),
+        ])) : null),
+      message,
+      ...(contacts.length ? contacts.map((contact) => el("div", { className: "row" },
+        el("p", { className: "typed" }, contact.email),
+        el("p", {}, `${contact.language} / ${contact.created}`),
+        link("Verwijderen", (click) => {
+          if (!confirm(`${contact.email} verwijderen?`)) return;
+          run(click.currentTarget, message, async () => {
+            await call("admin_delete_contact", { p_id: contact.id });
+            await showContacts();
+          });
+        }))) : [el("p", { className: "row" }, "Nog geen adressen.")]),
     );
   }
 

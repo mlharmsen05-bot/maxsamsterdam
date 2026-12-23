@@ -24,9 +24,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2026-12-23-5">
-  <script src="config.js?v=2026-12-23-5"></script>
-  <script src="main.js?v=2026-12-23-5"></script>
+  <link rel="stylesheet" href="style.css?v=2026-12-23-6">
+  <script src="config.js?v=2026-12-23-6"></script>
+  <script src="main.js?v=2026-12-23-6"></script>
 </head>
 <body>
   <header>
@@ -59,6 +59,7 @@
       <div class="actions">
         <a class="button when-open" href="#aanmelden" data-open="aanmelden"><span lang="nl">Aanmelden</span><span lang="en">Sign up</span></a>
         <p class="sold-out when-full"><span lang="nl">Vol</span><span lang="en">Fully booked</span></p>
+        <a class="button when-full" href="#aanmelden" data-open="aanmelden"><span lang="nl">Houd me op de hoogte</span><span lang="en">Keep me posted</span></a>
         <a class="button button-runclub" href="https://www.instagram.com/maxs.runclub">Join Max’ Run Club</a>
       </div>
     </div>
@@ -80,6 +81,23 @@
         <button class="button" type="submit"><span lang="nl">Verstuur</span><span lang="en">Send</span></button>
       </form>
       <p class="done" tabindex="-1" data-done hidden><span lang="nl">Je staat op de lijst. Tot dan!</span><span lang="en">You’re on the list. See you there!</span></p>
+      <form novalidate data-updates hidden>
+        <p class="lead" tabindex="-1" data-lead><span lang="nl">Helaas, deze pop-up zit vol, maar we houden je graag op de hoogte van onze volgende pop-up! Volg ons op <a href="https://www.instagram.com/maxs.amsterdam">@maxs.amsterdam</a>.</span><span lang="en">Sorry, this pop-up is fully booked, but we’d love to keep you posted on our next one! Follow us at <a href="https://www.instagram.com/maxs.amsterdam">@maxs.amsterdam</a>.</span></p>
+        <label for="nieuws-email"><span lang="nl">E-mail</span><span lang="en">Email</span></label>
+        <input id="nieuws-email" name="email" type="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" required>
+        <div class="consent">
+          <input id="akkoord" name="akkoord" type="checkbox" required>
+          <label for="akkoord"><span lang="nl">Ja, Max’ mag mijn e-mailadres gebruiken om me op de hoogte te houden van nieuwe pop-ups en ontwikkelingen.</span><span lang="en">Yes, Max’ may use my email address to keep me posted on new pop-ups and developments.</span></label>
+        </div>
+        <div class="trap" aria-hidden="true">
+          <label for="nieuws-controle">Laat dit veld leeg</label>
+          <input id="nieuws-controle" name="controle" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <p class="small"><span lang="nl">Afmelden kan altijd. <a href="privacy/" target="_blank" rel="noopener">Privacy</a></span><span lang="en">You can unsubscribe at any time. <a href="privacy/?lang=en" target="_blank" rel="noopener">Privacy</a></span></p>
+        <p class="message" role="alert" data-message></p>
+        <button class="button" type="submit"><span lang="nl">Houd me op de hoogte</span><span lang="en">Keep me posted</span></button>
+      </form>
+      <p class="done" tabindex="-1" data-updates-done hidden><span lang="nl">Dank je. Je hoort van ons!</span><span lang="en">Thank you. We’ll be in touch!</span></p>
       <a class="back tap" href="./" data-back><span lang="nl">Terug</span><span lang="en">Back</span></a>
     </div>
     <div class="view view-menu">

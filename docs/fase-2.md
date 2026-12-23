@@ -1,6 +1,6 @@
 # Afspraken voor fase 2
 
-Gebouwd op een aparte branch, nog niet live. Deze punten gaan vóór op de eerste opdracht.
+Live sinds 23 december 2026. Deze punten gaan vóór op de eerste opdracht.
 
 ## Eventscherm
 
@@ -15,7 +15,7 @@ Gebouwd op een aparte branch, nog niet live. Deze punten gaan vóór op de eerst
 
 - Rechthoekige knop, geen tekstlink. Even hoog als AANMELDEN: 52 px, met 16 px tekst.
 - Desktop: rechts naast AANMELDEN, met 12 px ertussen. Mobiel: eronder, even breed.
-- Vlak `#618FDC`, tekst `#002461`. Bij thema Lichtblauw: geen vlak, wel een omlijning van 2 px en tekst in `#002461`.
+- Vlak `#618FDC`, tekst `#002461`. Bij thema Lichtblauw valt dat vlak weg tegen de achtergrond; daar is het vlak `#F6F4F1`, met dezelfde tekstkleur.
 - Linkt naar https://www.instagram.com/maxs.runclub.
 - De knoppen AANMELDEN en VERSTUUR houden de kleuren van het gekozen thema.
 
@@ -33,12 +33,16 @@ De regels van het blok RUN CLUB zijn aanpasbaar in het beheer, in NL en EN.
 - Het menu heeft een veld voor NL en een voor EN. Er is geen vertaaldienst: de eigenaar laat het menu door Claude vertalen en controleren en plakt het in het beheer. Is EN leeg, dan verschijnt de Nederlandse tekst.
 - Het pop-upnummer op "Soon" springt na de eindtijd van een pop-up naar het volgende nummer. Een zelf ingevuld nummer geldt tot er weer een pop-up voorbij is.
 - Heeft een event een menu, dan staat in het infoblok "Bekijk het menu" (EN: "See the menu") in plaats van "Volgt binnenkort".
+- Is een event vol, dan staat onder "Vol" de knop "Houd me op de hoogte". Die knop, of een aanmelding die net te laat is, leidt naar een melding met Instagram, een e-mailveld en een leeg aankruisvakje voor toestemming.
+- De mailinglijst staat los van de gastenlijst en wordt niet na 30 dagen gewist. De site verstuurt zelf geen mail. Verandert de toestemmingstekst, pas die dan aan in `index.html` en in `stay_informed`.
+- Past alleen het gekozen aantal personen niet meer, dan blijft het formulier staan, zodat iemand een kleiner aantal kan kiezen.
+- De openingsanimatie wacht tot de pagina echt zichtbaar is, omdat browsers een pagina soms vooraf laden.
 - Contact op de privacypagina is voorlopig Instagram (@maxs.amsterdam). Later vervangen door een e-mailadres.
 
 ## Database
 
 - Bezoekers en ingelogde accounts hebben geen rechten op de tabellen. Alles loopt via functies; elke `admin_`-functie controleert de tabel `admins`.
-- Uitvoeren in de SQL Editor, op volgorde: `supabase/migrations/001` t/m `004`, dan `supabase/beheerder.sql` en `supabase/controle.sql`.
+- Uitvoeren in de SQL Editor, op volgorde: `supabase/migrations/001` t/m `005`, dan `supabase/beheerder.sql` en `supabase/controle.sql`.
 - Pas als `controle.sql` overal "goed" geeft, komen de Project URL en de publishable key in `config.js`. Zolang dat bestand leeg is, toont de site "Soon".
 
 ## Volgorde
