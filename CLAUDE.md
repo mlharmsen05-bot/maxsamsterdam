@@ -8,3 +8,10 @@ Browsers bewaren `style.css` en `main.js`. Zonder nieuw versienummer kan een bez
 - Verhoog die versie bij elke wijziging aan een van deze bestanden, in dezelfde commit. Gebruik de datum van vandaag; `N` begint per dag bij 1 en telt op.
 - Gebruik op alle pagina's dezelfde versie.
 - Voor nieuwe CSS- of JavaScript-bestanden geldt hetzelfde.
+
+## Versienummer van de iconen
+
+Browsers bewaren iconen lang. Zonder nieuw versienummer blijven ze het oude icoon tonen.
+
+- Achter elke icoonlink in de HTML-pagina's en achter elk icoon in `site.webmanifest` staat een versie: `?v=JJJJ-MM-DD-N`.
+- Verhoog die versie op al die plekken bij elke wijziging aan een icoon, in dezelfde commit. Deze versie staat los van die van `style.css` en `main.js`.
