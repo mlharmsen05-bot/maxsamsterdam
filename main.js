@@ -41,11 +41,32 @@
     document.querySelector(target).focus();
   }
 
+  // Openingsanimatie: alleen bij het eerste bezoek in dit tabblad, en nooit op het menuscherm.
+  function startOpening() {
+    if (root.dataset.view !== "soon") return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try {
+      if (sessionStorage.getItem("opening")) return;
+      sessionStorage.setItem("opening", "1");
+    } catch {
+      // Opslag is geblokkeerd: de animatie speelt dan bij elk bezoek.
+    }
+    const events = ["click", "keydown", "wheel", "touchmove", "popstate"];
+    const stop = () => {
+      root.classList.remove("opening");
+      events.forEach((name) => removeEventListener(name, stop));
+    };
+    root.classList.add("opening");
+    events.forEach((name) => addEventListener(name, stop, { passive: true }));
+    setTimeout(stop, 6200);
+  }
+
   // Direct uitvoeren, zodat de verkeerde taal of het verkeerde scherm niet opflitst.
   const requested = new URLSearchParams(location.search).get("lang");
   const initial = [requested, storedLanguage()].find((value) => languages.includes(value)) || "nl";
   root.lang = initial;
   showView();
+  startOpening();
 
   document.addEventListener("DOMContentLoaded", () => {
     setLanguage(initial);
