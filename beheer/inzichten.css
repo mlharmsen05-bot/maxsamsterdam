@@ -95,8 +95,9 @@ html:has(.dashboard) {
   grid-column: auto;
 }
 
-.tile.first {
-  grid-column: 1 / -1;
+.tile h2 {
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .tile .value {
@@ -105,10 +106,6 @@ html:has(.dashboard) {
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.1;
-}
-
-.tile.first .value {
-  font-size: 48px;
 }
 
 .tile p:last-child {
@@ -328,19 +325,16 @@ html:has(.dashboard) {
     gap: 16px;
   }
 
-  .tile,
-  .tile.first {
-    grid-column: span 6;
+  .tile {
+    grid-column: span 10;
   }
 
-  .tile .value,
-  .tile.first .value {
+  .tile h2 {
+    font-size: 16px;
+  }
+
+  .tile .value {
     font-size: 40px;
-  }
-
-  .tile.first .value {
-    font-size: 48px;
-    line-height: 44px;
   }
 
   .wide {

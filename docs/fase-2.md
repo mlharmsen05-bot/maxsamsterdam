@@ -44,7 +44,7 @@ De regels van het blok RUN CLUB zijn aanpasbaar in het beheer, in NL en EN.
 ## Database
 
 - Bezoekers en ingelogde accounts hebben geen rechten op de tabellen. Alles loopt via functies; elke `admin_`-functie controleert de tabel `admins`.
-- Uitvoeren in de SQL Editor, op volgorde: `supabase/migrations/001` t/m `006`, dan `supabase/beheerder.sql` en `supabase/controle.sql`.
+- Uitvoeren in de SQL Editor, op volgorde: `supabase/migrations/001` t/m `007`, dan `supabase/beheerder.sql` en `supabase/controle.sql`.
 - Pas als `controle.sql` overal "goed" geeft, komen de Project URL en de publishable key in `config.js`. Zolang dat bestand leeg is, toont de site "Soon".
 
 ## Volgorde

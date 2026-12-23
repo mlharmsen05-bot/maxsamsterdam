@@ -1,6 +1,9 @@
 // Dashboard met totalen per dag, zonder gegevens over personen. beheer.js geeft de hulpfuncties mee.
 window.maxsInzichten = ({ el, link, run, call, show, messageLine, showOverview }) => {
-  const colors = { visits: "#257de0", instagram: "#f47230", telefoon: "#6a4ce2", computer: "#00b894", tablet: "#f2a600", nl: "#6a4ce2", en: "#00b894" };
+  const colors = {
+    visits: "#257de0", runclub: "#f47230", amsterdam: "#00b894",
+    telefoon: "#6a4ce2", computer: "#f2a600", tablet: "#ee7fac", nl: "#6a4ce2", en: "#f2a600",
+  };
   const sources = {
     direct: "Rechtstreeks of onbekend", instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", whatsapp: "WhatsApp",
     google: "Google", zoekmachine: "Andere zoekmachine", qr: "QR-code op drukwerk", anders: "Andere website",
@@ -9,7 +12,7 @@ window.maxsInzichten = ({ el, link, run, call, show, messageLine, showOverview }
     menu: "Menu bekeken", runclub_knop: "Knop Join Max’ Run Club", amsterdam_link: "Link @maxs.amsterdam",
     runclub_link: "Link @maxs.runclub", kaart: "Adres op de kaart", taal: "Andere taal gekozen",
   };
-  const toInstagram = ["runclub_knop", "amsterdam_link", "runclub_link"];
+  const clickColors = { runclub_knop: colors.runclub, runclub_link: colors.runclub, amsterdam_link: colors.amsterdam };
   const periods = [[7, "7 dagen"], [30, "30 dagen"], [90, "90 dagen"], [365, "Jaar"]];
   let resizeObserver = null;
 
@@ -209,16 +212,17 @@ window.maxsInzichten = ({ el, link, run, call, show, messageLine, showOverview }
 
   function group(days) {
     if (days.length <= 90) {
-      return days.map(({ day, visits, instagram }) => ({
-        label: date(day, { weekday: "long", day: "numeric", month: "long" }), short: date(day, { day: "numeric", month: "short" }), visits, instagram,
+      return days.map(({ day, visits, runclub = 0, amsterdam = 0 }) => ({
+        label: date(day, { weekday: "long", day: "numeric", month: "long" }), short: date(day, { day: "numeric", month: "short" }), visits, runclub, amsterdam,
       }));
     }
     const months = new Map();
-    days.forEach(({ day, visits, instagram }) => {
+    days.forEach(({ day, visits, runclub = 0, amsterdam = 0 }) => {
       const key = day.slice(0, 7);
-      const month = months.get(key) || { label: date(day, { month: "long", year: "numeric" }), short: date(day, { month: "short" }), visits: 0, instagram: 0 };
+      const month = months.get(key) || { label: date(day, { month: "long", year: "numeric" }), short: date(day, { month: "short" }), visits: 0, runclub: 0, amsterdam: 0 };
       month.visits += visits;
-      month.instagram += instagram;
+      month.runclub += runclub;
+      month.amsterdam += amsterdam;
       months.set(key, month);
     });
     return [...months.values()];
@@ -255,9 +259,10 @@ window.maxsInzichten = ({ el, link, run, call, show, messageLine, showOverview }
 
     const series = [
       { key: "visits", label: "bezoeken", color: colors.visits, area: true },
-      { key: "instagram", label: "naar Instagram", color: colors.instagram },
+      { key: "runclub", label: "naar @maxs.runclub", color: colors.runclub },
+      { key: "amsterdam", label: "naar @maxs.amsterdam", color: colors.amsterdam },
     ];
-    const main = chart({ name: "Bezoeken en kliks naar Instagram", points, series, height: 280 });
+    const main = chart({ name: "Bezoeken en kliks naar beide Instagram-accounts", points, series, height: 280 });
     const day = chart({ name: "Bezoeken per uur van de dag", points: hours, series: [series[0]], columns: true, height: 200, labelEvery: 6 });
 
     const funnel = [
@@ -270,7 +275,7 @@ window.maxsInzichten = ({ el, link, run, call, show, messageLine, showOverview }
       { label: "Houd me op de hoogte geopend", value: action("op_de_hoogte"), color: colors.visits },
       { label: "Op de mailinglijst gezet", value: action("mailinglijst"), color: colors.visits },
     ];
-    const clickRows = ranked(clicks, actie, (key) => (toInstagram.includes(key) ? colors.instagram : colors.visits));
+    const clickRows = ranked(clicks, actie, (key) => clickColors[key] || colors.visits);
 
     const choices = periods.map(([days, label]) => {
       const button = link(label, (event) => run(event.currentTarget, message, () => showStats(days)));
@@ -288,20 +293,21 @@ window.maxsInzichten = ({ el, link, run, call, show, messageLine, showOverview }
         link("Vernieuwen", (event) => run(event.currentTarget, message, () => showStats(period))))),
     message,
     el("div", { className: "dashboard-grid" },
-      tile("first", "Bezoeken", visits, previous("bezoek", "totaal", visits), period, null, colors.visits),
-      actionTile("", "Naar Instagram", "instagram", colors.instagram),
+      tile("", "Bezoeken", visits, previous("bezoek", "totaal", visits), period, null, colors.visits),
+      actionTile("", "Naar @maxs.runclub", "runclub", colors.runclub),
+      actionTile("", "Naar @maxs.amsterdam", "amsterdam_link", colors.amsterdam),
       actionTile("", "Aangemeld", "aangemeld"),
       actionTile("", "Op de mailinglijst", "mailinglijst"),
       actionTile("", "Klikte ergens op", "klik"),
       card("wide", period > 90 ? "Verkeer per maand" : "Verkeer per dag",
         busiest.visits ? `Drukste ${period > 90 ? "maand" : "dag"}: ${busiest.label}, ${number(busiest.visits)} bezoeken` : "Zodra er bezoek is, zie je hier het verloop.",
-        legend([[colors.visits, "Bezoeken"], [colors.instagram, "Naar Instagram"]]), main,
-        table([period > 90 ? "Maand" : "Dag", "Bezoeken", "Naar Instagram"], points.map((point) => [point.label, number(point.visits), number(point.instagram)]))),
+        legend([[colors.visits, "Bezoeken"], [colors.runclub, "Naar @maxs.runclub"], [colors.amsterdam, "Naar @maxs.amsterdam"]]), main,
+        table([period > 90 ? "Maand" : "Dag", "Bezoeken", "@maxs.runclub", "@maxs.amsterdam"], points.map((point) => [point.label, number(point.visits), number(point.runclub), number(point.amsterdam)]))),
       card("side", "Van bezoek naar aanmelding", "Percentage van alle bezoeken", bars(funnel, visits, "", Math.max(1, visits)),
         el("h3", {}, "Als de pop-up vol is"), bars(full, visits, "", Math.max(1, visits))),
       card("third", "Hoe ze ons vinden", null, bars(ranked(sources, bron, () => colors.visits), visits, "Nog niets geteld.")),
       card("third", "Waar ze op klikken", null,
-        clickRows.length ? legend([[colors.instagram, "Gaat naar Instagram"], [colors.visits, "Blijft op de site of kaart"]]) : null,
+        clickRows.length ? legend([[colors.runclub, "Naar @maxs.runclub"], [colors.amsterdam, "Naar @maxs.amsterdam"], [colors.visits, "Blijft op de site of kaart"]]) : null,
         bars(clickRows, visits, "Nog nergens op geklikt.")),
       card("third", "Wie er kijkt", null,
         split("Apparaat", [["telefoon", "Telefoon"], ["computer", "Computer"], ["tablet", "Tablet"]].map(([key, label]) => ({ label, value: apparaat[key] || 0, color: colors[key] }))),

@@ -381,7 +381,7 @@
     if (!target || event.button > 1) return;
     const href = target.getAttribute("href") || "";
     if (href.endsWith("/maxs.runclub")) {
-      countAction("klik", "instagram", target.classList.contains("button") ? "runclub_knop" : "runclub_link");
+      countAction("klik", "instagram", "runclub", target.classList.contains("button") ? "runclub_knop" : "runclub_link");
     } else if (href.endsWith("/maxs.amsterdam")) {
       countAction("klik", "instagram", "amsterdam_link");
     } else if (target.dataset.field === "address") {
