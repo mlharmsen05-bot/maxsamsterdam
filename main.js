@@ -8,6 +8,10 @@
     nl: ["ZO", "MA", "DI", "WO", "DO", "VR", "ZA"],
     en: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
   };
+  const numbers = {
+    nl: ["Eén", "Twee", "Drie", "Vier", "Vijf", "Zes", "Zeven", "Acht", "Negen", "Tien", "Elf", "Twaalf"],
+    en: ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"],
+  };
   const messages = {
     full: ["Het event is vol.", "This event is fully booked."],
     too_few: [
@@ -19,8 +23,12 @@
       "This email address is already on the list.",
     ],
     invalid: [
-      "Controleer je naam, je e-mailadres en het aantal personen (1 t/m 6).",
-      "Please check your name, email address and number of people (1 to 6).",
+      "Controleer je naam, je e-mailadres en het aantal personen (#).",
+      "Please check your name, email address and number of people (#).",
+    ],
+    no_consent: [
+      "Vink het vakje onder allergieën aan, of maak het veld leeg.",
+      "Please tick the box below allergies, or clear the field.",
     ],
     closed: ["Aanmelden is gesloten.", "Sign-up is closed."],
     invalid_updates: [
@@ -66,6 +74,11 @@
 
   function setField(name, nl, en = nl) {
     all(`[data-field="${name}"]`).forEach((element) => setText(element, nl, en));
+  }
+
+  // Ontbreekt een van beide talen, dan verschijnt de andere.
+  function setOptional(name, nl, en) {
+    if (nl || en) setField(name, nl || en, en || nl);
   }
 
   function setLanguage(language) {
@@ -149,12 +162,40 @@
     }
   }
 
+  const maxGuests = (event) => event.max_guests || 6;
+
+  // De gangen, met alleen een omschrijving als die is ingevuld.
+  function showMenu(menu) {
+    const line = (className, nl, en) => {
+      const element = document.createElement("p");
+      element.className = className;
+      setText(element, nl || en, en || nl);
+      return element;
+    };
+    $("[data-courses]").replaceChildren(...menu.courses.map((course) => {
+      const item = document.createElement("li");
+      item.append(line("course", course.name_nl, course.name_en));
+      if (course.description_nl || course.description_en) {
+        item.append(line("course-description", course.description_nl, course.description_en));
+      }
+      return item;
+    }));
+    const count = menu.courses.length;
+    const words = numbers.nl[count - 1] ? [numbers.nl[count - 1], numbers.en[count - 1]] : [count, count];
+    setField("course-count", `${words[0]} ${count === 1 ? "gang" : "gangen"}`, `${words[1]} ${count === 1 ? "course" : "courses"}`);
+    setOptional("note", menu.note_nl, menu.note_en);
+    setOptional("allergy", menu.allergy_nl, menu.allergy_en);
+    root.toggleAttribute("data-menu", true);
+  }
+
   function showSite(site) {
     const event = site.event;
     const number = event ? event.number : site.popup_number;
     $("[data-number]").textContent = String(number).padStart(2, "0");
     all("[data-runclub]").forEach((line, index) => {
-      setText(line, site.runclub_nl[index], site.runclub_en[index]);
+      const [nl, en] = [site.runclub_nl[index].trim(), site.runclub_en[index].trim()];
+      setText(line, nl || en, en || nl);
+      line.hidden = !nl && !en;
     });
     if (!event) return;
 
@@ -165,11 +206,10 @@
     setField("venue", event.venue);
     setField("address", `${event.street}, ${event.city}`);
     if (event.map_url.startsWith("https://")) $('a[data-field="address"]').href = event.map_url;
-    if (event.price) setField("price", event.price);
-    if (event.menu_nl || event.menu_en) {
-      setField("menu", event.menu_nl || event.menu_en, event.menu_en || event.menu_nl);
-      root.toggleAttribute("data-menu", true);
-    }
+    if (event.price_nl || event.price_en) setOptional("price", event.price_nl, event.price_en);
+    else setOptional("price", event.price);
+    if (event.menu) showMenu(event.menu);
+    $("#personen").max = maxGuests(event);
     root.toggleAttribute("data-event", true);
     root.toggleAttribute("data-full", event.full);
     root.dataset.theme = event.theme;
@@ -181,7 +221,9 @@
 
   function showMessage(form, key) {
     const element = form.querySelector("[data-message]");
-    if (key) setText(element, ...messages[key]);
+    const max = currentEvent ? maxGuests(currentEvent) : 6;
+    const range = max === 1 ? ["1", "1"] : [`1 t/m ${max}`, `1 to ${max}`];
+    if (key) setText(element, ...messages[key].map((text, index) => text.replace("#", range[index])));
     else element.replaceChildren();
   }
 
@@ -198,12 +240,31 @@
     showMessage(form, null);
     showMessage(updates, null);
     if (form.hidden) form.reset();
+    showAllergyConsent();
     updates.reset();
     showPart(currentEvent.full ? "updates" : "form");
   }
 
+  // Het vakje voor toestemming verschijnt pas als er iets bij allergieën staat, en staat dan altijd uit.
+  function showAllergyConsent() {
+    const { allergies, allergies_consent: consent } = $("[data-form]").elements;
+    const filled = allergies.value.trim() !== "";
+    $("[data-allergy-consent]").hidden = !filled;
+    consent.required = filled;
+    if (!filled) {
+      consent.checked = false;
+      consent.removeAttribute("aria-invalid");
+    }
+  }
+
+  function clearAllergies() {
+    $("[data-form]").elements.allergies.value = "";
+    showAllergyConsent();
+  }
+
   // Geen plek meer: vraag of we iemand op de hoogte mogen houden.
   function offerUpdates(email) {
+    clearAllergies();
     currentEvent.full = true;
     root.toggleAttribute("data-full", true);
     $("[data-updates]").elements.email.value = email;
@@ -243,26 +304,31 @@
   async function submitForm(event) {
     event.preventDefault();
     const form = event.currentTarget;
-    const { name, email, guests, controle } = form.elements;
+    const { name, email, guests, allergies, allergies_consent: consent, controle } = form.elements;
     const button = form.querySelector("button");
     if (button.disabled) return;
 
     const valid = isValid(form, [
       [name, name.value.trim() !== ""],
       [email, isEmail(email.value)],
-      [guests, /^[1-6]$/.test(guests.value.trim())],
-    ], "invalid");
+      [guests, /^[1-6]$/.test(guests.value.trim()) && Number(guests.value) <= maxGuests(currentEvent)],
+    ], "invalid") && isValid(form, [
+      [consent, consent.checked || allergies.value.trim() === ""],
+    ], "no_consent");
     if (!valid) return;
 
-    const result = await send(button, "sign_up", {
+    const result = await send(button, "join_event", {
       p_event: currentEvent.id,
       p_name: name.value,
       p_email: email.value,
       p_guests: Number(guests.value),
       p_language: root.lang,
       p_check: controle.value,
+      p_allergies: allergies.value.replace(/[\u0000-\u001f\u007f-\u009f]/g, " "),
+      p_allergies_consent: consent.checked,
     });
     if (result === "ok") {
+      clearAllergies();
       countAction("aangemeld");
       if (comparesMenu) countAction("event_aangemeld");
       if (counted.has("event_menu")) countAction("aangemeld_na_menu");
@@ -382,7 +448,7 @@
   let comparesMenu = false;
 
   function startMenuComparison() {
-    comparesMenu = Boolean(currentEvent && !currentEvent.full && (currentEvent.menu_nl || currentEvent.menu_en)) && isNewVisit();
+    comparesMenu = Boolean(currentEvent && !currentEvent.full && currentEvent.menu) && isNewVisit();
     if (comparesMenu) whenVisible(() => countAction("event_open"));
   }
 
@@ -500,6 +566,8 @@
 
     window.addEventListener("popstate", changeView);
     $("[data-form]").addEventListener("submit", submitForm);
+    $("#allergie").addEventListener("input", showAllergyConsent);
+    showAllergyConsent();
     $("[data-updates]").addEventListener("submit", submitUpdates);
 
     document.addEventListener("click", countClick, { capture: true });

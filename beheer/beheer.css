@@ -29,6 +29,11 @@ h2 {
   letter-spacing: -0.02em;
 }
 
+h3 {
+  margin: 0 0 16px;
+  font-size: inherit;
+}
+
 form {
   max-width: none;
 }
@@ -49,6 +54,11 @@ form {
 
 .link:hover {
   text-decoration: none;
+}
+
+.link:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .row {
@@ -90,13 +100,26 @@ form {
   gap: 0 24px;
 }
 
+.old-menu {
+  margin-bottom: 24px;
+  white-space: pre-line;
+}
+
+.menu-texts {
+  margin-top: 24px;
+}
+
+form .consent {
+  margin-top: 24px;
+  font-size: 17px;
+}
+
 main .button {
   width: 100%;
   margin-top: 24px;
 }
 
-select,
-textarea {
+select {
   display: block;
   width: 100%;
   margin-bottom: 24px;
@@ -118,12 +141,6 @@ select option {
   background: #F6F4F1;
 }
 
-textarea {
-  min-height: 180px;
-  padding: 8px 0;
-  resize: vertical;
-}
-
 /* iOS geeft datumvelden anders een eigen breedte en uitlijning. */
 input[type="datetime-local"] {
   min-width: 0;
@@ -131,8 +148,7 @@ input[type="datetime-local"] {
   text-align: left;
 }
 
-select:focus-visible,
-textarea:focus-visible {
+select:focus-visible {
   outline: 2px solid var(--fg);
   outline-offset: 0;
 }

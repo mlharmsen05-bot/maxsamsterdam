@@ -15,9 +15,9 @@ with tabellen as (
       select 1 from tabellen, unnest(array['anon', 'authenticated']) rol,
         unnest(array['select', 'insert', 'update', 'delete', 'truncate']) recht
       where has_table_privilege(rol, oid, recht))),
-    (4, 'Bezoekers kunnen alleen de vijf openbare functies gebruiken', (
+    (4, 'Bezoekers kunnen alleen de zes openbare functies gebruiken', (
       select array_agg(proname::text order by proname::text) from functies
-      where has_function_privilege('anon', oid, 'execute')) = array['count_action', 'count_visit', 'get_site', 'sign_up', 'stay_informed']),
+      where has_function_privilege('anon', oid, 'execute')) = array['count_action', 'count_visit', 'get_site', 'join_event', 'sign_up', 'stay_informed']),
     (5, 'Het schema private is afgesloten', not has_schema_privilege('anon', 'private', 'usage')
       and not has_schema_privilege('authenticated', 'private', 'usage')),
     (6, 'Er is precies één beheerder', (select count(*) from public.admins) = 1),
@@ -25,7 +25,11 @@ with tabellen as (
     (8, 'Het automatisch opschonen is ingepland', exists (
       select 1 from cron.job where jobname = 'aanmeldingen-opschonen' and active)),
     (9, 'Bestanden 003, 005 en 006 zijn uitgevoerd: de beheerfuncties bestaan', (select count(*) from functies
-      where proname like 'admin\_%') = 11 and to_regprocedure('private.delete_expired_signups()') is not null)
+      where proname like 'admin\_%') = 11 and to_regprocedure('private.delete_expired_signups()') is not null),
+    (10, 'Het wissen van allergieën na 7 dagen is ingepland', exists (
+      select 1 from cron.job where jobname = 'allergieen-opschonen' and active)),
+    (11, 'Elke openbare functie en beheerfunctie heeft een vast zoekpad', not exists (
+      select 1 from functies where proconfig is null or not ('search_path=""' = any (proconfig))))
 )
 select nr, controle, case when goed then 'goed' else 'FOUT' end as uitkomst,
   case nr
