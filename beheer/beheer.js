@@ -10,7 +10,8 @@
   const errors = {
     capacity_too_low: "Het maximum kan niet lager zijn dan het aantal personen dat al is aangemeld.",
     not_found: "Dit event bestaat niet meer.",
-    invalid_settings: "Vul alle regels in, met maximaal 60 tekens per regel.",
+    invalid_settings: "Een regel mag maximaal 60 tekens hebben.",
+    invalid_courses: "Geef elke gang een naam in het Nederlands. Er kunnen hooguit 20 gangen in een menu.",
     events_number_key: "Dit pop-upnummer bestaat al.",
     events_map_url_check: "De kaartlink moet beginnen met https://.",
     events_check: "De eindtijd moet na de starttijd liggen.",
@@ -192,6 +193,12 @@
     return state + (event.persons >= event.capacity ? ", vol" : "");
   }
 
+  function menuStatus(event) {
+    const count = event.courses.length;
+    if (!count) return "nog leeg";
+    return `${event.menu_visible ? "zichtbaar" : "niet zichtbaar"}, ${count} ${count === 1 ? "gang" : "gangen"}`;
+  }
+
   async function showOverview() {
     const data = await call("admin_overview");
     const message = messageLine();
@@ -201,6 +208,7 @@
       el("p", { className: "typed" }, `${event.venue}, ${event.city}`),
       el("p", {}, formatTime(event.starts)),
       el("p", {}, `${status(event)} / ${event.persons} van ${event.capacity} personen`),
+      el("p", {}, `Menu: ${menuStatus(event)}`),
       el("div", { className: "links" },
         link("Bewerken", () => showForm(event, data)),
         link("Aanmeldingen", (click) => run(click.currentTarget, message, () => showSignups(event))),
@@ -255,7 +263,7 @@
     const line = (language, index) => field(
       `Regel ${index + 1} ${language.toUpperCase()}`,
       el("input", {
-        name: `${language}${index}`, type: "text", maxLength: 60, required: true,
+        name: `${language}${index}`, type: "text", maxLength: 60,
         value: data[`runclub_${language}`][index],
       }),
     );
@@ -274,11 +282,77 @@
       },
     },
     el("div", { className: "columns" }, ...[0, 1, 2].flatMap((index) => [line("nl", index), line("en", index)])),
+    el("p", { className: "help" }, "Een lege regel verschijnt niet op de site."),
     field("Pop-upnummer op Soon", el("input", {
       name: "popup", type: "number", min: 1, max: 999, inputMode: "numeric", required: true, value: data.popup_number,
     }), "Springt vanzelf naar het volgende nummer als een pop-up voorbij is."),
     message, button);
     return el("section", {}, el("h2", {}, "Runclub en Soon"), form);
+  }
+
+  // De gangen van het menu: toevoegen, wijzigen, verwijderen en verplaatsen
+
+  let courseNumber = 0;
+
+  function courseEditor(courses) {
+    const list = el("div", {});
+    const rows = () => [...list.children];
+
+    // Nummers bijwerken, en de eerste kan niet omhoog en de laatste niet omlaag.
+    const refresh = () => rows().forEach((row, index) => {
+      row.querySelector("h3").textContent = `Gang ${index + 1}`;
+      row.querySelector("[data-up]").disabled = index === 0;
+      row.querySelector("[data-down]").disabled = index === rows().length - 1;
+    });
+
+    const move = (row, step, button) => {
+      const other = step < 0 ? row.previousElementSibling : row.nextElementSibling;
+      if (!other) return;
+      if (step < 0) other.before(row);
+      else other.after(row);
+      refresh();
+      (button.disabled ? row.querySelector("[data-up]:enabled, [data-down]:enabled") : button)?.focus();
+    };
+
+    const add = (course = {}) => {
+      courseNumber += 1;
+      const input = (key, label, maxLength, required = false) => field(label, el("input", {
+        name: `gang-${courseNumber}-${key}`, type: "text", maxLength, required, value: course[key] ?? "", "data-key": key,
+      }));
+      const button = (text, attribute, onclick) => {
+        const element = link(text, onclick);
+        if (attribute) element.setAttribute(attribute, "");
+        return element;
+      };
+      const row = el("div", { className: "row" },
+        el("h3", {}),
+        el("div", { className: "columns" },
+          input("name_nl", "Naam NL", 80, true),
+          input("name_en", "Naam EN", 80),
+          input("description_nl", "Omschrijving NL (mag leeg)", 200),
+          input("description_en", "Omschrijving EN (mag leeg)", 200)),
+        el("div", { className: "links" },
+          button("Omhoog", "data-up", (click) => move(row, -1, click.currentTarget)),
+          button("Omlaag", "data-down", (click) => move(row, 1, click.currentTarget)),
+          button("Gang verwijderen", null, () => {
+            const name = row.querySelector("input").value.trim();
+            if (name && !confirm(`${name} uit het menu verwijderen?`)) return;
+            row.remove();
+            refresh();
+          })));
+      list.append(row);
+      refresh();
+      return row;
+    };
+
+    courses.forEach((course) => add(course));
+    return {
+      list,
+      add: () => add().querySelector("input").focus(),
+      read: () => rows().map((row) => Object.fromEntries(
+        [...row.querySelectorAll("input")].map((input) => [input.dataset.key, input.value.trim()]),
+      )),
+    };
   }
 
   // Event toevoegen of bewerken
@@ -288,13 +362,28 @@
     const message = messageLine();
     const save = el("button", { type: "submit", className: "button" }, "Opslaan");
     const input = (name, props = {}) => el("input", { name, type: "text", maxLength: 100, required: true, value: values[name] ?? "", ...props });
-    const text = (name) => el("textarea", { name, maxLength: 5000, value: values[name] ?? "" });
+    const optional = (name, maxLength, value = values[name]) => input(name, { required: false, maxLength, value: value ?? "" });
+    const editor = courseEditor(values.courses ?? []);
+    const visible = el("input", { id: "menu-zichtbaar", type: "checkbox", checked: Boolean(values.menu_visible) });
     const theme = el("select", { name: "theme" }, ...Object.entries(themes).map(([value, label]) => el("option", { value }, label)));
     theme.value = values.theme;
 
     const read = () => {
       const result = Object.fromEntries(new FormData(form));
-      return { ...result, id: event?.id ?? "", number: Number(result.number), capacity: Number(result.capacity) };
+      Object.keys(result).filter((key) => key.startsWith("gang-")).forEach((key) => delete result[key]);
+      return {
+        ...result,
+        id: event?.id ?? "",
+        number: Number(result.number),
+        capacity: Number(result.capacity),
+        max_guests: Number(result.max_guests),
+        // De oude velden voor prijs en menu: vervangen door de nieuwe, dus leeg zodra je opslaat.
+        price: "",
+        menu_nl: "",
+        menu_en: "",
+        courses: editor.read(),
+        menu_visible: visible.checked,
+      };
     };
 
     const form = el("form", {
@@ -309,16 +398,28 @@
     el("div", { className: "columns" },
       field("Pop-upnummer", input("number", { type: "number", min: 1, max: 999, inputMode: "numeric" })),
       field("Maximum aantal personen", input("capacity", { type: "number", min: 1, max: 10000, inputMode: "numeric" })),
+      field("Maximum per aanmelding", input("max_guests", { type: "number", min: 1, max: 6, inputMode: "numeric", value: values.max_guests ?? 6 }), "Van 1 tot en met 6 personen."),
+      field("Kleur", theme),
       field("Start", input("starts", { type: "datetime-local" })),
       field("Einde", input("ends", { type: "datetime-local" })),
       field("Locatienaam", input("venue")),
       field("Straat en nummer", input("street")),
       field("Plaats", input("city")),
       field("Kaartlink", input("map_url", { type: "url", maxLength: 1000, placeholder: "https://" })),
-      field("Kleur", theme),
-      field("Prijs (mag leeg)", input("price", { required: false, maxLength: 80 }))),
-    field("Menu NL (mag leeg)", text("menu_nl")),
-    field("Menu EN (mag leeg)", text("menu_en"), "Leeg? Dan staat op de Engelse site het Nederlandse menu."),
+      field("Prijstekst NL (mag leeg)", optional("price_nl", 150, values.price_nl ?? values.price)),
+      field("Prijstekst EN (mag leeg)", optional("price_en", 150))),
+    el("h2", {}, "Menu"),
+    el("div", { className: "consent" }, visible, el("label", { htmlFor: visible.id }, "Menu zichtbaar")),
+    el("p", { className: "help" }, "Uit? Dan staat er op de site “Volgt binnenkort” en is het menu nergens op te vragen. Is een Engelse tekst leeg, dan verschijnt de Nederlandse."),
+    values.menu_nl && !values.courses.length
+      ? el("p", { className: "typed old-menu" }, `Eerder ingevuld menu, vervalt als je opslaat:\n${values.menu_nl}`) : null,
+    editor.list,
+    link("Gang toevoegen", editor.add),
+    el("div", { className: "columns menu-texts" },
+      field("Opmerking NL (mag leeg)", optional("note_nl", 300)),
+      field("Opmerking EN (mag leeg)", optional("note_en", 300)),
+      field("Allergieregel NL (mag leeg)", optional("allergy_nl", 300)),
+      field("Allergieregel EN (mag leeg)", optional("allergy_en", 300))),
     message, save,
     el("div", { className: "links" },
       link("Voorbeeld", () => {
@@ -332,17 +433,24 @@
   // Voorbeeld: de echte site in een kader, met de gegevens van dit event
 
   function showPreview(event, data, form, title) {
+    const hidden = event.courses.length > 0 && !event.menu_visible;
     const site = {
       popup_number: data.popup_number,
       runclub_nl: data.runclub_nl,
       runclub_en: data.runclub_en,
-      event: { ...event, date: event.starts.slice(0, 10), full: (event.persons ?? 0) >= event.capacity },
+      event: {
+        ...event,
+        date: event.starts.slice(0, 10),
+        full: (event.persons ?? 0) >= event.capacity,
+        menu: event.courses.length ? event : null,
+      },
     };
     sessionStorage.setItem("voorbeeld", JSON.stringify(site));
     const message = messageLine();
     show(
       el("h1", {}, "Voorbeeld"),
       el("p", { className: "typed" }, "Zo ziet het event eruit. Aanmelden in dit voorbeeld wordt niet opgeslagen."),
+      hidden ? el("p", { className: "typed" }, "Let op: het menu staat nog op niet zichtbaar. Alleen jij ziet het hier; op de site staat “Volgt binnenkort”.") : null,
       link("Terug", () => (form ? show(title, form) : run(null, message, showOverview))),
       message,
       el("iframe", { className: "preview", title: "Voorbeeld van het event", src: "../?voorbeeld" }),
@@ -379,9 +487,11 @@
     const signups = await call("admin_signups", { p_event: event.id });
     const message = messageLine();
     const total = signups.reduce((sum, signup) => sum + signup.guests, 0);
+    const allergies = signups.filter((signup) => signup.allergies).length;
     show(
       el("h1", {}, `Pop-up ${String(event.number).padStart(2, "0")}`),
       el("p", {}, `${total} van ${event.capacity} personen`),
+      allergies ? el("p", { className: "typed" }, `Bij ${allergies} ${allergies === 1 ? "aanmelding" : "aanmeldingen"} staan allergieën. Die worden 7 dagen na het event automatisch gewist en staan niet in de CSV.`) : null,
       el("div", { className: "links" },
         link("Terug", () => run(null, message, showOverview)),
         signups.length ? link("Download CSV", () => downloadSignups(event, signups)) : null),
@@ -390,6 +500,7 @@
         el("p", { className: "typed" }, signup.name),
         el("p", { className: "typed" }, signup.email),
         el("p", {}, `${signup.guests} ${signup.guests === 1 ? "persoon" : "personen"} / ${signup.language} / ${signup.created}`),
+        signup.allergies ? el("p", { className: "typed" }, `Allergieën: ${signup.allergies}`) : null,
         link("Verwijderen", (click) => {
           if (!confirm(`Aanmelding van ${signup.name} verwijderen?`)) return;
           run(click.currentTarget, message, async () => {

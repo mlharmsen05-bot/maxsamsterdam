@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>max’ Amsterdam</title>
-  <meta name="description" content="Samen lopen, samen eten. max’ Run Club start in Heemskerk. Pop-ups volgen.">
+  <meta name="description" content="Samen lopen, samen eten. max’ Run Club start binnenkort. Pop-ups volgen.">
   <meta name="theme-color" content="#0F3473">
   <link rel="canonical" href="https://maxsamsterdam.nl/">
   <link rel="icon" href="assets/favicon-32.png?v=2026-12-23-3" sizes="32x32" type="image/png">
@@ -17,7 +17,7 @@
   <meta property="og:site_name" content="max’">
   <meta property="og:url" content="https://maxsamsterdam.nl/">
   <meta property="og:title" content="max’ Amsterdam">
-  <meta property="og:description" content="Samen lopen, samen eten. max’ Run Club start in Heemskerk. Pop-ups volgen.">
+  <meta property="og:description" content="Samen lopen, samen eten. max’ Run Club start binnenkort. Pop-ups volgen.">
   <meta property="og:image" content="https://maxsamsterdam.nl/assets/share.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -25,9 +25,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2026-12-23-18">
-  <script src="config.js?v=2026-12-23-18"></script>
-  <script src="main.js?v=2026-12-23-18"></script>
+  <link rel="stylesheet" href="style.css?v=2026-12-27-1">
+  <script src="config.js?v=2026-12-27-1"></script>
+  <script src="main.js?v=2026-12-27-1"></script>
 </head>
 <body>
   <header>
@@ -36,8 +36,8 @@
       <button type="button" data-lang="nl" aria-label="NL, Nederlands" aria-pressed="true">NL</button><span aria-hidden="true">/</span><button type="button" data-lang="en" aria-label="EN, English" aria-pressed="false">EN</button>
     </div>
     <p class="intro when-soon">
-      <span lang="nl">Wij zijn max’. We brengen mensen samen. Nu met een runclub in Heemskerk, straks met Frans-Aziatische pop-ups en live muziek.</span>
-      <span lang="en">We are max’. We bring people together. Now with a run club in Heemskerk, soon with French-Asian pop-ups and live music.</span>
+      <span lang="nl">Wij zijn max’. We brengen mensen samen. Nu met een runclub, straks met Frans-Aziatische pop-ups en live muziek.</span>
+      <span lang="en">We are max’. We bring people together. Now with a run club, soon with French-Asian pop-ups and live music.</span>
     </p>
     <p class="intro when-event">
       <span lang="nl">Wij zijn max’. We brengen mensen samen met Frans-Aziatisch eten, live muziek en een runclub.</span>
@@ -74,6 +74,16 @@
         <input id="email" name="email" type="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" required>
         <label for="personen"><span lang="nl">Aantal personen</span><span lang="en">Number of people</span></label>
         <input id="personen" name="guests" type="number" min="1" max="6" step="1" inputmode="numeric" value="1" required>
+        <label for="allergie"><span lang="nl">Allergieën in je groep?</span><span lang="en">Any allergies in your group?</span></label>
+        <input id="allergie" name="allergies" type="text" maxlength="300" autocomplete="off" aria-describedby="allergie-uitleg">
+        <div class="small hint" id="allergie-uitleg">
+          <p><span lang="nl">Geen namen nodig, bijvoorbeeld: 1x noten.</span><span lang="en">No names needed, for example: 1x nuts.</span></p>
+          <p><span lang="nl">We gebruiken dit alleen voor deze avond.</span><span lang="en">We only use this for this event.</span></p>
+        </div>
+        <div class="consent" data-allergy-consent hidden>
+          <input id="allergie-akkoord" name="allergies_consent" type="checkbox">
+          <label for="allergie-akkoord"><span lang="nl">Ja, max’ mag deze allergieën gebruiken voor deze avond.</span><span lang="en">Yes, max’ may use these allergies for this event.</span></label>
+        </div>
         <div class="trap" aria-hidden="true">
           <label for="controle">Laat dit veld leeg</label>
           <input id="controle" name="controle" type="text" tabindex="-1" autocomplete="off">
@@ -104,17 +114,21 @@
     </div>
     <div class="view view-menu">
       <h2 class="display" tabindex="-1" data-title="menu">Menu</h2>
+      <p class="menu-date when-event" data-field="date"></p>
       <p class="notice when-no-menu"><span lang="nl">Volgt binnenkort</span><span lang="en">Coming soon</span></p>
-      <p class="menu-text when-menu" data-field="menu"></p>
+      <ol class="courses when-menu" data-courses></ol>
+      <p class="menu-note when-menu" data-field="note"></p>
+      <p class="menu-note when-menu" data-field="allergy"></p>
       <a class="button button-large button-runclub when-soon" href="https://www.instagram.com/maxs.runclub">Join max’ Run Club</a>
       <a class="button button-menu when-event when-open" href="#aanmelden" data-open="aanmelden"><span lang="nl">Aanmelden</span><span lang="en">Sign up</span></a>
+      <a class="button button-menu when-event when-full" href="#aanmelden" data-open="aanmelden"><span lang="nl">Houd me op de hoogte</span><span lang="en">Keep me posted</span></a>
       <a class="back tap" href="./" data-back><span lang="nl">Terug</span><span lang="en">Back</span></a>
     </div>
   </main>
   <footer>
     <section>
       <h2>Run Club</h2>
-      <p data-runclub>Heemskerk</p>
+      <p data-runclub hidden></p>
       <p data-runclub><span lang="nl">In het weekend</span><span lang="en">On weekends</span></p>
       <p data-runclub><span lang="nl">Eerste run volgt</span><span lang="en">First run coming soon</span></p>
     </section>
@@ -128,7 +142,8 @@
     <section>
       <h2><a class="tap" href="#menu" data-open="menu">Menu</a></h2>
       <p class="when-no-menu"><span lang="nl">Volgt binnenkort</span><span lang="en">Coming soon</span></p>
-      <p class="when-menu"><span lang="nl">Bekijk het menu</span><span lang="en">See the menu</span></p>
+      <p class="when-menu menu-closed"><span lang="nl">Bekijk het menu</span><span lang="en">See the menu</span></p>
+      <p class="when-menu menu-opened" data-field="course-count"></p>
     </section>
     <section>
       <h2><span lang="nl">Als eerste erbij zijn?</span><span lang="en">Want to be first?</span></h2>

@@ -30,7 +30,11 @@ De regels van het blok RUN CLUB zijn aanpasbaar in het beheer, in NL en EN.
 ## Keuzes
 
 - Aanmelden kan tot het event vol is, en uiterlijk tot de eindtijd.
-- Het menu heeft een veld voor NL en een voor EN. Er is geen vertaaldienst: de eigenaar laat het menu door Claude vertalen en controleren en plakt het in het beheer. Is EN leeg, dan verschijnt de Nederlandse tekst.
+- Het menu bestaat uit gangen met een naam NL/EN en een optionele omschrijving, plus een opmerking en een allergieregel. Er is geen vertaaldienst. Is EN leeg, dan verschijnt de Nederlandse tekst.
+- "Menu zichtbaar" staat standaard uit. Zolang het uit staat, stuurt de database het menu niet naar de site en staat er "Volgt binnenkort". Op de voorpagina staan nooit gerechten.
+- Per event zijn een prijstekst NL/EN en een maximum per aanmelding (1 t/m 6) in te vullen.
+- Allergieën zijn gezondheidsgegevens: optioneel, alleen met een apart vinkje, alleen zichtbaar in het beheer, niet in de CSV en nooit in een antwoord, foutmelding of logboek. Ze worden 7 dagen na het event gewist; de aanmelding zelf na 30 dagen. Verandert de toestemmingstekst, pas die dan aan in `index.html` en in `join_event`.
+- De site noemt geen vaste plaats. De plaats komt alleen uit het event.
 - Het pop-upnummer op "Soon" springt na de eindtijd van een pop-up naar het volgende nummer. Een zelf ingevuld nummer geldt tot er weer een pop-up voorbij is.
 - Heeft een event een menu, dan staat in het infoblok "Bekijk het menu" (EN: "See the menu") in plaats van "Volgt binnenkort".
 - Is een event vol, dan staat onder "Vol" de knop "Houd me op de hoogte". Die knop, of een aanmelding die net te laat is, leidt naar een melding met Instagram, een e-mailveld en een leeg aankruisvakje voor toestemming.
@@ -45,7 +49,8 @@ De regels van het blok RUN CLUB zijn aanpasbaar in het beheer, in NL en EN.
 ## Database
 
 - Bezoekers en ingelogde accounts hebben geen rechten op de tabellen. Alles loopt via functies; elke `admin_`-functie controleert de tabel `admins`.
-- Uitvoeren in de SQL Editor, op volgorde: `supabase/migrations/001` t/m `008`, dan `supabase/beheerder.sql` en `supabase/controle.sql`.
+- Uitvoeren in de SQL Editor, op volgorde: `supabase/migrations/001` t/m `009`, dan `supabase/beheerder.sql` en `supabase/controle.sql`.
+- Bestand 009 is terug te draaien met `supabase/terugdraaien-009.sql`.
 - Pas als `controle.sql` overal "goed" geeft, komen de Project URL en de publishable key in `config.js`. Zolang dat bestand leeg is, toont de site "Soon".
 
 ## Volgorde
