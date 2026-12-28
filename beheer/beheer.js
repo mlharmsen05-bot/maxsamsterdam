@@ -484,6 +484,77 @@
     ]);
   }
 
+  // Mails aan gasten: de mailapp opent met alles ingevuld, versturen doe je zelf. Allergieën komen nooit in een mail.
+
+  function mailLink(text, email, [subject, lines]) {
+    const body = encodeURIComponent(lines.filter((line) => line !== null).join("\r\n"));
+    return el("a", {
+      className: "link",
+      href: `mailto:${encodeURIComponent(email).replace("%40", "@")}?subject=${encodeURIComponent(subject)}&body=${body}`,
+    }, text);
+  }
+
+  function mailDate(event, language, options) {
+    return new Intl.DateTimeFormat(language === "nl" ? "nl-NL" : "en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC", ...options })
+      .format(new Date(`${event.starts.slice(0, 10)}T12:00:00Z`));
+  }
+
+  function confirmationMail(event, { name, guests, language }) {
+    const dutch = language === "nl";
+    const persons = dutch ? (guests === 1 ? "persoon" : "personen") : (guests === 1 ? "person" : "people");
+    const details = [
+      `${mailDate(event, language, { year: "numeric" })}, ${event.starts.slice(11, 16)}`,
+      event.venue,
+      `${event.street}, ${event.city}`,
+      `${guests} ${persons}`,
+      (dutch ? event.price_nl : event.price_en) || null,
+    ];
+    return dutch
+      ? [`Je plek bij max’ op ${mailDate(event, language)}`, [`Hoi ${name},`, "", "Wat leuk dat je komt! Je reservering staat.", "", ...details, "",
+        "Kun je er toch niet bij zijn? Laat het ons weten door op deze mail te antwoorden.", "", "Tot dan,", "max’"]]
+      : [`Your spot at max’ on ${mailDate(event, language)}`, [`Hi ${name},`, "", "So nice that you’re coming! Your reservation is confirmed.", "", ...details, "",
+        "Can’t make it after all? Let us know by replying to this email.", "", "See you then,", "max’"]];
+  }
+
+  function cardMail(event, { name, language }) {
+    return language === "nl"
+      ? ["Een warm welkom van max’", [`Hoi ${name},`, "", "Voor je aanschuift, heten we je graag alvast welkom. Onze welkomstkaart vind je in de bijlage.", "",
+        `Dank je wel voor je reservering. We kijken uit naar je komst op ${mailDate(event, language)}.`, "", "Tot dan,", "max’"]]
+      : ["A warm welcome from max’", [`Hi ${name},`, "", "Before you join us, we’d love to welcome you. You’ll find our welcome card attached.", "",
+        `Thank you for your reservation. We look forward to seeing you on ${mailDate(event, language)}.`, "", "See you then,", "max’"]];
+  }
+
+  function guestRow(event, signup) {
+    const message = messageLine();
+    const sentLine = (kind, key, label, mail) => {
+      const mark = (text, sent) => link(text, (click) => run(click.currentTarget, message, async () => {
+        signup[key] = await call("admin_mark_sent", { p_id: signup.id, p_kind: kind, p_sent: sent });
+        row.replaceWith(guestRow(event, signup));
+      }));
+      return el("div", {},
+        el("p", { className: "typed" }, `${label}: ${signup[key] ? `verstuurd op ${signup[key]}` : "nog niet verstuurd"}`),
+        el("div", { className: "links" }, ...(signup[key] ? [mark("Ongedaan maken", false)] : [mail, mark("Zet op verstuurd", true)])));
+    };
+    const row = el("div", { className: "row" },
+      el("p", { className: "typed" }, signup.name),
+      el("p", { className: "typed" }, signup.email),
+      el("p", {}, `${signup.guests} ${signup.guests === 1 ? "persoon" : "personen"} / ${signup.language} / ${signup.created}`),
+      signup.street ? el("p", { className: "typed" }, `Welkomstkaart naar: ${signup.street}, ${signup.postal_code} ${signup.city}`) : null,
+      signup.allergies ? el("p", { className: "typed" }, `Allergieën: ${signup.allergies}`) : null,
+      sentLine("confirmation", "confirmed", "Bevestiging", mailLink("Mail bevestiging", signup.email, confirmationMail(event, signup))),
+      sentLine("card", "card_sent", signup.street ? "Welkomstkaart per post" : "Welkomstkaart per mail",
+        signup.street ? null : mailLink("Mail welkomstkaart", signup.email, cardMail(event, signup))),
+      message,
+      link("Verwijderen", (click) => {
+        if (!confirm(`Aanmelding van ${signup.name} verwijderen?`)) return;
+        run(click.currentTarget, message, async () => {
+          await call("admin_delete_signup", { p_id: signup.id });
+          await showSignups(event);
+        });
+      }));
+    return row;
+  }
+
   async function showSignups(event) {
     const signups = await call("admin_signups", { p_event: event.id });
     const message = messageLine();
@@ -494,24 +565,13 @@
       el("h1", {}, `Pop-up ${String(event.number).padStart(2, "0")}`),
       el("p", {}, `${total} van ${event.capacity} personen`),
       allergies ? el("p", { className: "typed" }, `Bij ${allergies} ${allergies === 1 ? "aanmelding" : "aanmeldingen"} staan allergieën. Die worden 7 dagen na het event automatisch gewist en staan niet in de CSV.`) : null,
-      cards ? el("p", { className: "typed" }, `${cards} ${cards === 1 ? "gast ontvangt" : "gasten ontvangen"} graag een welkomstkaart. De adressen staan in de CSV en worden 7 dagen na het event hier automatisch gewist. Verwijder een gedownloade CSV zelf zodra de kaarten zijn verstuurd.`) : null,
+      cards ? el("p", { className: "typed" }, `${cards} ${cards === 1 ? "gast ontvangt" : "gasten ontvangen"} de welkomstkaart graag thuis. De adressen staan in de CSV en worden 7 dagen na het event hier automatisch gewist. Verwijder een gedownloade CSV zelf zodra de kaarten zijn verstuurd.`) : null,
       el("div", { className: "links" },
         link("Terug", () => run(null, message, showOverview)),
         signups.length ? link("Download CSV", () => downloadSignups(event, signups)) : null),
+      signups.length ? el("p", { className: "typed" }, "De mailknoppen openen je mailapp met alles ingevuld. Voeg bij de welkomstkaart zelf de afbeelding toe. Zet de mail na het versturen hier op verstuurd.") : null,
       message,
-      ...(signups.length ? signups.map((signup) => el("div", { className: "row" },
-        el("p", { className: "typed" }, signup.name),
-        el("p", { className: "typed" }, signup.email),
-        el("p", {}, `${signup.guests} ${signup.guests === 1 ? "persoon" : "personen"} / ${signup.language} / ${signup.created}`),
-        signup.street ? el("p", { className: "typed" }, `Welkomstkaart naar: ${signup.street}, ${signup.postal_code} ${signup.city}`) : null,
-        signup.allergies ? el("p", { className: "typed" }, `Allergieën: ${signup.allergies}`) : null,
-        link("Verwijderen", (click) => {
-          if (!confirm(`Aanmelding van ${signup.name} verwijderen?`)) return;
-          run(click.currentTarget, message, async () => {
-            await call("admin_delete_signup", { p_id: signup.id });
-            await showSignups(event);
-          });
-        }))) : [el("p", { className: "row" }, "Nog geen aanmeldingen.")]),
+      ...(signups.length ? signups.map((signup) => guestRow(event, signup)) : [el("p", { className: "row" }, "Nog geen aanmeldingen.")]),
     );
   }
 

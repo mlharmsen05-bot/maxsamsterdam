@@ -1,7 +1,7 @@
--- 010: optioneel adres bij een aanmelding, om gasten een kaart per post te sturen.
+-- 010: optioneel adres voor de welkomstkaart, en onthouden welke bevestiging en kaart al zijn verstuurd.
 -- Voegt alleen toe: er wordt niets verwijderd of hernoemd, en de huidige site blijft hiermee werken.
 -- Terugdraaien kan met supabase/terugdraaien-010.sql.
--- Dit bestand mag je veilig opnieuw uitvoeren. Onderaan verschijnt "gelukt met adres".
+-- Dit bestand mag je veilig opnieuw uitvoeren. Onderaan verschijnt "gelukt met welkomstkaart".
 
 begin;
 
@@ -11,7 +11,9 @@ set local idle_in_transaction_session_timeout = '10s';
 alter table public.signups
   add column if not exists street text check (char_length(street) <= 100),
   add column if not exists postal_code text check (char_length(postal_code) <= 12),
-  add column if not exists city text check (char_length(city) <= 80);
+  add column if not exists city text check (char_length(city) <= 80),
+  add column if not exists confirmed_at timestamptz, -- bevestiging gemaild
+  add column if not exists card_sent_at timestamptz; -- welkomstkaart verstuurd, per post of per mail
 
 -- Aanmelden met een adres. Doet alles wat join_event doet en bewaart daarna het adres bij die aanmelding.
 -- Het adres komt nooit in een antwoord, foutmelding of logboek. Lukt het bewaren niet, dan vervalt de hele aanmelding.
@@ -70,10 +72,36 @@ begin
     select jsonb_agg(jsonb_build_object(
       'id', id, 'name', name, 'email', email, 'guests', guests, 'language', language, 'allergies', allergies,
       'street', street, 'postal_code', postal_code, 'city', city,
+      'confirmed', to_char(confirmed_at at time zone 'Europe/Amsterdam', 'YYYY-MM-DD HH24:MI'),
+      'card_sent', to_char(card_sent_at at time zone 'Europe/Amsterdam', 'YYYY-MM-DD HH24:MI'),
       'created', to_char(created_at at time zone 'Europe/Amsterdam', 'YYYY-MM-DD HH24:MI')
     ) order by created_at)
     from public.signups where event_id = p_event
   ), '[]'::jsonb);
+end;
+$$;
+
+-- Zet de bevestiging of de welkomstkaart van een gast op verstuurd, of maakt dat ongedaan. Geeft het moment terug.
+create or replace function public.admin_mark_sent(p_id uuid, p_kind text, p_sent boolean)
+returns text
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  v_time timestamptz := case when p_sent then now() end;
+begin
+  perform private.require_admin();
+  if p_kind = 'confirmation' then
+    update public.signups set confirmed_at = v_time where id = p_id;
+  elsif p_kind = 'card' then
+    update public.signups set card_sent_at = v_time where id = p_id;
+  else
+    raise exception 'invalid_kind';
+  end if;
+  if not found then
+    raise exception 'not_found';
+  end if;
+  return to_char(v_time at time zone 'Europe/Amsterdam', 'YYYY-MM-DD HH24:MI');
 end;
 $$;
 
@@ -97,10 +125,12 @@ $$;
 
 revoke all on function private.delete_expired_addresses() from public, anon, authenticated;
 revoke all on function public.join_event_with_address(uuid, text, text, integer, text, text, text, boolean, text, text, text) from public, anon, authenticated;
+revoke all on function public.admin_mark_sent(uuid, text, boolean) from public, anon, authenticated;
+grant execute on function public.admin_mark_sent(uuid, text, boolean) to authenticated;
 grant execute on function public.join_event_with_address(uuid, text, text, integer, text, text, text, boolean, text, text, text) to anon, authenticated;
 
 select cron.schedule('adressen-opschonen', '9 * * * *', 'select private.delete_expired_addresses()');
 
 commit;
 
-select 'gelukt met adres' as uitkomst;
+select 'gelukt met welkomstkaart' as uitkomst;

@@ -266,6 +266,7 @@
   function showAddress() {
     const { card, street, postal_code: postalCode, city } = $("[data-form]").elements;
     $("[data-address]").hidden = !card.checked;
+    $("[data-digital]").hidden = card.checked;
     [street, postalCode, city].forEach((input) => {
       input.required = card.checked;
       if (card.checked) return;

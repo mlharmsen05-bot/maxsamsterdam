@@ -1,4 +1,4 @@
--- Draait 010 terug: verwijdert de adresvelden. LET OP: ingevulde adressen verdwijnen definitief.
+-- Draait 010 terug: verwijdert de adresvelden en wat er al is verstuurd. LET OP: die gegevens verdwijnen definitief.
 -- De aanmeldingen zelf blijven staan. Onderaan verschijnt "teruggedraaid".
 
 begin;
@@ -25,12 +25,15 @@ end;
 $$;
 
 drop function if exists public.join_event_with_address(uuid, text, text, integer, text, text, text, boolean, text, text, text);
+drop function if exists public.admin_mark_sent(uuid, text, boolean);
 drop function if exists private.delete_expired_addresses();
 
 alter table public.signups
   drop column if exists street,
   drop column if exists postal_code,
-  drop column if exists city;
+  drop column if exists city,
+  drop column if exists confirmed_at,
+  drop column if exists card_sent_at;
 
 commit;
 

@@ -52,6 +52,11 @@ form {
   cursor: pointer;
 }
 
+a.link {
+  display: inline-flex;
+  align-items: center;
+}
+
 .link:hover {
   text-decoration: none;
 }

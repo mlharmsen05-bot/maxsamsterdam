@@ -35,6 +35,7 @@ De regels van het blok RUN CLUB zijn aanpasbaar in het beheer, in NL en EN.
 - Per event zijn een prijstekst NL/EN en een maximum per aanmelding (1 t/m 6) in te vullen.
 - Allergieën zijn gezondheidsgegevens: optioneel, alleen met een apart vinkje, alleen zichtbaar in het beheer, niet in de CSV en nooit in een antwoord, foutmelding of logboek. Ze worden 7 dagen na het event gewist; de aanmelding zelf na 30 dagen. Verandert de toestemmingstekst, pas die dan aan in `index.html` en in `join_event`.
 - Wie de welkomstkaart thuis wil ontvangen, vinkt dat aan en vult straat, postcode en plaats in. Het adres is alleen voor die kaart, staat in het beheer en de CSV en wordt 7 dagen na het event gewist.
+- Bevestiging en digitale welkomstkaart verstuurt de beheerder zelf: het beheer opent de mailapp met een ingevulde mail en onthoudt wat is verstuurd. Automatisch versturen komt later.
 - De site noemt geen vaste plaats. De plaats komt alleen uit het event.
 - Het pop-upnummer op "Soon" springt na de eindtijd van een pop-up naar het volgende nummer. Een zelf ingevuld nummer geldt tot er weer een pop-up voorbij is.
 - Heeft een event een menu, dan staat in het infoblok "Bekijk het menu" (EN: "See the menu") in plaats van "Volgt binnenkort".

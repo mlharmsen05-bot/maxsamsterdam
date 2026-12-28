@@ -3,7 +3,8 @@
 with verwacht (naam, code) as (
   values
     ('private.delete_expired_addresses', '83ba7a12f53c82faf25d9b795659e955'),
-    ('public.admin_signups', 'c400e34561497c43b2f5b0f6bd7251a8'),
+    ('public.admin_mark_sent', '89165cbe45ae0fb1faa82ca8996d363e'),
+    ('public.admin_signups', '2a84475573ba271b6fc65ce6f8fd4730'),
     ('public.join_event_with_address', 'e57f811b3438da528ff528684fb5d335')
 ), functies as (
   select n.nspname || '.' || p.proname as naam, p.oid, md5(regexp_replace(p.prosrc, '\s', '', 'g')) as code
@@ -12,13 +13,13 @@ with verwacht (naam, code) as (
 ), controles (nr, goed, controle) as (
   values
     (1, (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'signups'
-      and column_name in ('street', 'postal_code', 'city')) = 3, 'De 3 adresvelden bestaan'),
-    (2, (select count(*) from verwacht v join functies f using (naam, code)) = 3, 'De 3 functies zijn exact goed geplakt'),
+      and column_name in ('street', 'postal_code', 'city', 'confirmed_at', 'card_sent_at')) = 5, 'De 5 nieuwe velden bestaan'),
+    (2, (select count(*) from verwacht v join functies f using (naam, code)) = 4, 'De 4 functies zijn exact goed geplakt'),
     (3, coalesce((select bool_and(has_function_privilege('anon', oid, 'execute')) from functies
       where naam = 'public.join_event_with_address'), false), 'Bezoekers kunnen een adres insturen'),
     (4, not has_table_privilege('anon', 'public.signups', 'select')
       and not has_table_privilege('authenticated', 'public.signups', 'select')
-      and not exists (select 1 from functies where naam = 'public.admin_signups' and has_function_privilege('anon', oid, 'execute')),
+      and not exists (select 1 from functies where naam in ('public.admin_signups', 'public.admin_mark_sent') and has_function_privilege('anon', oid, 'execute')),
       'Bezoekers kunnen geen adressen bekijken'),
     (5, exists (select 1 from cron.job where jobname = 'adressen-opschonen' and active), 'Wissen na 7 dagen is ingepland')
 )

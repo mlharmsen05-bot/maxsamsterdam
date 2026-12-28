@@ -25,7 +25,7 @@ with tabellen as (
     (8, 'Het automatisch opschonen is ingepland', exists (
       select 1 from cron.job where jobname = 'aanmeldingen-opschonen' and active)),
     (9, 'Bestanden 003, 005 en 006 zijn uitgevoerd: de beheerfuncties bestaan', (select count(*) from functies
-      where proname like 'admin\_%') = 11 and to_regprocedure('private.delete_expired_signups()') is not null),
+      where proname like 'admin\_%') = 12 and to_regprocedure('private.delete_expired_signups()') is not null),
     (10, 'Het wissen van allergieën na 7 dagen is ingepland', exists (
       select 1 from cron.job where jobname = 'allergieen-opschonen' and active)),
     (11, 'Het wissen van adressen na 7 dagen is ingepland', exists (
