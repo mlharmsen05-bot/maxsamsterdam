@@ -511,9 +511,9 @@
     ];
     return dutch
       ? [`Je plek bij max’ op ${mailDate(event, language)}`, [`Hoi ${name},`, "", "Wat leuk dat je komt! Je reservering staat.", "", ...details, "",
-        "Kun je er toch niet bij zijn? Laat het ons weten door op deze mail te antwoorden.", "", "Tot dan,", "max’"]]
+        "Kun je er toch niet bij zijn? Laat het ons minstens een week van tevoren weten door op deze mail te antwoorden. Zeg je later af en vinden we geen vervanging, dan brengen we de al gemaakte kosten in rekening.", "", "Tot dan,", "max’"]]
       : [`Your spot at max’ on ${mailDate(event, language)}`, [`Hi ${name},`, "", "So nice that you’re coming! Your reservation is confirmed.", "", ...details, "",
-        "Can’t make it after all? Let us know by replying to this email.", "", "See you then,", "max’"]];
+        "Can’t make it after all? Let us know at least a week in advance by replying to this email. If you cancel later and we can’t find a replacement, we’ll charge you for the costs already made.", "", "See you then,", "max’"]];
   }
 
   function cardMail(event, { name, language }) {
