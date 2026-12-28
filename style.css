@@ -508,6 +508,10 @@ input[aria-invalid="true"] {
   text-transform: none;
 }
 
+.welcome + .hint {
+  margin: 8px 0 16px;
+}
+
 form .button {
   width: 100%;
   margin-top: 24px;

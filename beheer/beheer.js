@@ -494,7 +494,7 @@
       el("h1", {}, `Pop-up ${String(event.number).padStart(2, "0")}`),
       el("p", {}, `${total} van ${event.capacity} personen`),
       allergies ? el("p", { className: "typed" }, `Bij ${allergies} ${allergies === 1 ? "aanmelding" : "aanmeldingen"} staan allergieën. Die worden 7 dagen na het event automatisch gewist en staan niet in de CSV.`) : null,
-      cards ? el("p", { className: "typed" }, `${cards} ${cards === 1 ? "gast wil" : "gasten willen"} een kaart per post. De adressen staan in de CSV en worden 7 dagen na het event hier automatisch gewist. Verwijder een gedownloade CSV zelf zodra de kaarten zijn verstuurd.`) : null,
+      cards ? el("p", { className: "typed" }, `${cards} ${cards === 1 ? "gast ontvangt" : "gasten ontvangen"} graag een welkomstkaart. De adressen staan in de CSV en worden 7 dagen na het event hier automatisch gewist. Verwijder een gedownloade CSV zelf zodra de kaarten zijn verstuurd.`) : null,
       el("div", { className: "links" },
         link("Terug", () => run(null, message, showOverview)),
         signups.length ? link("Download CSV", () => downloadSignups(event, signups)) : null),
@@ -503,7 +503,7 @@
         el("p", { className: "typed" }, signup.name),
         el("p", { className: "typed" }, signup.email),
         el("p", {}, `${signup.guests} ${signup.guests === 1 ? "persoon" : "personen"} / ${signup.language} / ${signup.created}`),
-        signup.street ? el("p", { className: "typed" }, `Kaart naar: ${signup.street}, ${signup.postal_code} ${signup.city}`) : null,
+        signup.street ? el("p", { className: "typed" }, `Welkomstkaart naar: ${signup.street}, ${signup.postal_code} ${signup.city}`) : null,
         signup.allergies ? el("p", { className: "typed" }, `Allergieën: ${signup.allergies}`) : null,
         link("Verwijderen", (click) => {
           if (!confirm(`Aanmelding van ${signup.name} verwijderen?`)) return;

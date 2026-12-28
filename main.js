@@ -31,8 +31,8 @@
       "Please tick the box below allergies, or clear the field.",
     ],
     invalid_address: [
-      "Vul je straat met huisnummer, postcode en plaats in, of haal het vinkje bij de kaart weg.",
-      "Please enter your street and number, postcode and city, or untick the card.",
+      "Vul je straat met huisnummer, postcode en plaats in, of haal het vinkje bij de welkomstkaart weg.",
+      "Please enter your street and number, postcode and city, or untick the welcome card.",
     ],
     closed: ["Aanmelden is gesloten.", "Sign-up is closed."],
     invalid_updates: [

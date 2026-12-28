@@ -25,9 +25,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2026-12-28-1">
-  <script src="config.js?v=2026-12-28-1"></script>
-  <script src="main.js?v=2026-12-28-1"></script>
+  <link rel="stylesheet" href="style.css?v=2026-12-28-2">
+  <script src="config.js?v=2026-12-28-2"></script>
+  <script src="main.js?v=2026-12-28-2"></script>
 </head>
 <body>
   <header>
@@ -84,9 +84,11 @@
           <input id="allergie-akkoord" name="allergies_consent" type="checkbox">
           <label for="allergie-akkoord"><span lang="nl">Ja, max’ mag deze allergieën gebruiken voor deze avond.</span><span lang="en">Yes, max’ may use these allergies for this event.</span></label>
         </div>
+        <p class="welcome"><span lang="nl">Een warm welkom</span><span lang="en">A warm welcome</span></p>
+        <p class="hint small" id="kaart-uitleg"><span lang="nl">Voor je aanschuift, heten we je graag alvast welkom met een persoonlijke kaart.</span><span lang="en">Before you join us, we’d love to welcome you with a personal card.</span></p>
         <div class="consent">
-          <input id="kaart" name="card" type="checkbox">
-          <label for="kaart"><span lang="nl">Ja, stuur me een kaart per post. We gebruiken je adres alleen daarvoor.</span><span lang="en">Yes, send me a card by post. We only use your address for this.</span></label>
+          <input id="kaart" name="card" type="checkbox" aria-describedby="kaart-uitleg">
+          <label for="kaart"><span lang="nl">Ja, die ontvang ik graag thuis. Mijn adres is alleen voor deze kaart.</span><span lang="en">Yes, I’d love to receive it at home. My address is only for this card.</span></label>
         </div>
         <div data-address hidden>
           <label for="straat"><span lang="nl">Straat en huisnummer</span><span lang="en">Street and number</span></label>
