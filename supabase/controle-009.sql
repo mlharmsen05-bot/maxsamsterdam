@@ -1,4 +1,5 @@
 -- Controleert of bestand 009 volledig is gelukt. Leest alleen en verandert niets. Elke regel moet "goed" geven.
+-- Alleen vóór bestand 010 te gebruiken: 010 vernieuwt admin_signups, waardoor regel 4 daarna FOUT geeft.
 
 with verwacht (naam, code) as (
   values

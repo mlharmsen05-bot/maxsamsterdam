@@ -478,8 +478,9 @@
 
   function downloadSignups(event, signups) {
     downloadCsv(`maxs-popup-${String(event.number).padStart(2, "0")}.csv`, [
-      ["Naam", "E-mail", "Personen", "Taal", "Aangemeld op"],
-      ...signups.map((signup) => [signup.name, signup.email, signup.guests, signup.language.toUpperCase(), signup.created]),
+      ["Naam", "E-mail", "Personen", "Taal", "Aangemeld op", "Straat", "Postcode", "Plaats"],
+      ...signups.map((signup) => [signup.name, signup.email, signup.guests, signup.language.toUpperCase(), signup.created,
+        signup.street ?? "", signup.postal_code ?? "", signup.city ?? ""]),
     ]);
   }
 
@@ -488,10 +489,12 @@
     const message = messageLine();
     const total = signups.reduce((sum, signup) => sum + signup.guests, 0);
     const allergies = signups.filter((signup) => signup.allergies).length;
+    const cards = signups.filter((signup) => signup.street).length;
     show(
       el("h1", {}, `Pop-up ${String(event.number).padStart(2, "0")}`),
       el("p", {}, `${total} van ${event.capacity} personen`),
       allergies ? el("p", { className: "typed" }, `Bij ${allergies} ${allergies === 1 ? "aanmelding" : "aanmeldingen"} staan allergieën. Die worden 7 dagen na het event automatisch gewist en staan niet in de CSV.`) : null,
+      cards ? el("p", { className: "typed" }, `${cards} ${cards === 1 ? "gast wil" : "gasten willen"} een kaart per post. De adressen staan in de CSV en worden 7 dagen na het event hier automatisch gewist. Verwijder een gedownloade CSV zelf zodra de kaarten zijn verstuurd.`) : null,
       el("div", { className: "links" },
         link("Terug", () => run(null, message, showOverview)),
         signups.length ? link("Download CSV", () => downloadSignups(event, signups)) : null),
@@ -500,6 +503,7 @@
         el("p", { className: "typed" }, signup.name),
         el("p", { className: "typed" }, signup.email),
         el("p", {}, `${signup.guests} ${signup.guests === 1 ? "persoon" : "personen"} / ${signup.language} / ${signup.created}`),
+        signup.street ? el("p", { className: "typed" }, `Kaart naar: ${signup.street}, ${signup.postal_code} ${signup.city}`) : null,
         signup.allergies ? el("p", { className: "typed" }, `Allergieën: ${signup.allergies}`) : null,
         link("Verwijderen", (click) => {
           if (!confirm(`Aanmelding van ${signup.name} verwijderen?`)) return;

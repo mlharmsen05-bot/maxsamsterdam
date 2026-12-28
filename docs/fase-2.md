@@ -34,6 +34,7 @@ De regels van het blok RUN CLUB zijn aanpasbaar in het beheer, in NL en EN.
 - "Menu zichtbaar" staat standaard uit. Zolang het uit staat, stuurt de database het menu niet naar de site en staat er "Volgt binnenkort". Op de voorpagina staan nooit gerechten.
 - Per event zijn een prijstekst NL/EN en een maximum per aanmelding (1 t/m 6) in te vullen.
 - Allergieën zijn gezondheidsgegevens: optioneel, alleen met een apart vinkje, alleen zichtbaar in het beheer, niet in de CSV en nooit in een antwoord, foutmelding of logboek. Ze worden 7 dagen na het event gewist; de aanmelding zelf na 30 dagen. Verandert de toestemmingstekst, pas die dan aan in `index.html` en in `join_event`.
+- Wie een kaart per post wil, vinkt dat aan en vult straat, postcode en plaats in. Het adres is alleen voor die kaart, staat in het beheer en de CSV en wordt 7 dagen na het event gewist.
 - De site noemt geen vaste plaats. De plaats komt alleen uit het event.
 - Het pop-upnummer op "Soon" springt na de eindtijd van een pop-up naar het volgende nummer. Een zelf ingevuld nummer geldt tot er weer een pop-up voorbij is.
 - Heeft een event een menu, dan staat in het infoblok "Bekijk het menu" (EN: "See the menu") in plaats van "Volgt binnenkort".
@@ -49,8 +50,8 @@ De regels van het blok RUN CLUB zijn aanpasbaar in het beheer, in NL en EN.
 ## Database
 
 - Bezoekers en ingelogde accounts hebben geen rechten op de tabellen. Alles loopt via functies; elke `admin_`-functie controleert de tabel `admins`.
-- Uitvoeren in de SQL Editor, op volgorde: `supabase/migrations/001` t/m `009`, dan `supabase/beheerder.sql` en `supabase/controle.sql`.
-- Bestand 009 is terug te draaien met `supabase/terugdraaien-009.sql`.
+- Uitvoeren in de SQL Editor, op volgorde: `supabase/migrations/001` t/m `010`, dan `supabase/beheerder.sql` en `supabase/controle.sql`.
+- Bestand 010 is terug te draaien met `supabase/terugdraaien-010.sql`, en daarna 009 met `supabase/terugdraaien-009.sql`.
 - Pas als `controle.sql` overal "goed" geeft, komen de Project URL en de publishable key in `config.js`. Zolang dat bestand leeg is, toont de site "Soon".
 
 ## Volgorde

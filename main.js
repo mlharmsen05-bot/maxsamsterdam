@@ -30,6 +30,10 @@
       "Vink het vakje onder allergieën aan, of maak het veld leeg.",
       "Please tick the box below allergies, or clear the field.",
     ],
+    invalid_address: [
+      "Vul je straat met huisnummer, postcode en plaats in, of haal het vinkje bij de kaart weg.",
+      "Please enter your street and number, postcode and city, or untick the card.",
+    ],
     closed: ["Aanmelden is gesloten.", "Sign-up is closed."],
     invalid_updates: [
       "Controleer je e-mailadres en vink het vakje aan.",
@@ -241,6 +245,7 @@
     showMessage(updates, null);
     if (form.hidden) form.reset();
     showAllergyConsent();
+    showAddress();
     updates.reset();
     showPart(currentEvent.full ? "updates" : "form");
   }
@@ -257,14 +262,28 @@
     }
   }
 
-  function clearAllergies() {
+  // De adresvelden verschijnen pas als iemand een kaart wil. Zonder vinkje gaat er geen adres mee.
+  function showAddress() {
+    const { card, street, postal_code: postalCode, city } = $("[data-form]").elements;
+    $("[data-address]").hidden = !card.checked;
+    [street, postalCode, city].forEach((input) => {
+      input.required = card.checked;
+      if (card.checked) return;
+      input.value = "";
+      input.removeAttribute("aria-invalid");
+    });
+  }
+
+  function clearPrivateFields() {
     $("[data-form]").elements.allergies.value = "";
     showAllergyConsent();
+    $("#kaart").checked = false;
+    showAddress();
   }
 
   // Geen plek meer: vraag of we iemand op de hoogte mogen houden.
   function offerUpdates(email) {
-    clearAllergies();
+    clearPrivateFields();
     currentEvent.full = true;
     root.toggleAttribute("data-full", true);
     $("[data-updates]").elements.email.value = email;
@@ -301,10 +320,14 @@
     $(`[data-${part}]`).focus();
   }
 
+  // Zonder onzichtbare tekens, die de database weigert.
+  const clean = (input) => input.value.replace(/[\u0000-\u001f\u007f-\u009f]/g, " ");
+
   async function submitForm(event) {
     event.preventDefault();
     const form = event.currentTarget;
     const { name, email, guests, allergies, allergies_consent: consent, controle } = form.elements;
+    const { card, street, postal_code: postalCode, city } = form.elements;
     const button = form.querySelector("button");
     if (button.disabled) return;
 
@@ -314,21 +337,24 @@
       [guests, /^[1-6]$/.test(guests.value.trim()) && Number(guests.value) <= maxGuests(currentEvent)],
     ], "invalid") && isValid(form, [
       [consent, consent.checked || allergies.value.trim() === ""],
-    ], "no_consent");
+    ], "no_consent") && isValid(form, [street, postalCode, city].map((input) => (
+      [input, !card.checked || input.value.trim() !== ""]
+    )), "invalid_address");
     if (!valid) return;
 
-    const result = await send(button, "join_event", {
+    const result = await send(button, card.checked ? "join_event_with_address" : "join_event", {
       p_event: currentEvent.id,
       p_name: name.value,
       p_email: email.value,
       p_guests: Number(guests.value),
       p_language: root.lang,
       p_check: controle.value,
-      p_allergies: allergies.value.replace(/[\u0000-\u001f\u007f-\u009f]/g, " "),
+      p_allergies: clean(allergies),
       p_allergies_consent: consent.checked,
+      ...(card.checked ? { p_street: clean(street), p_postal_code: clean(postalCode), p_city: clean(city) } : {}),
     });
     if (result === "ok") {
-      clearAllergies();
+      clearPrivateFields();
       countAction("aangemeld");
       if (comparesMenu) countAction("event_aangemeld");
       if (counted.has("event_menu")) countAction("aangemeld_na_menu");
@@ -568,6 +594,8 @@
     $("[data-form]").addEventListener("submit", submitForm);
     $("#allergie").addEventListener("input", showAllergyConsent);
     showAllergyConsent();
+    $("#kaart").addEventListener("change", showAddress);
+    showAddress();
     $("[data-updates]").addEventListener("submit", submitUpdates);
 
     document.addEventListener("click", countClick, { capture: true });

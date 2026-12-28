@@ -25,9 +25,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2026-12-27-1">
-  <script src="config.js?v=2026-12-27-1"></script>
-  <script src="main.js?v=2026-12-27-1"></script>
+  <link rel="stylesheet" href="style.css?v=2026-12-28-1">
+  <script src="config.js?v=2026-12-28-1"></script>
+  <script src="main.js?v=2026-12-28-1"></script>
 </head>
 <body>
   <header>
@@ -83,6 +83,18 @@
         <div class="consent" data-allergy-consent hidden>
           <input id="allergie-akkoord" name="allergies_consent" type="checkbox">
           <label for="allergie-akkoord"><span lang="nl">Ja, max’ mag deze allergieën gebruiken voor deze avond.</span><span lang="en">Yes, max’ may use these allergies for this event.</span></label>
+        </div>
+        <div class="consent">
+          <input id="kaart" name="card" type="checkbox">
+          <label for="kaart"><span lang="nl">Ja, stuur me een kaart per post. We gebruiken je adres alleen daarvoor.</span><span lang="en">Yes, send me a card by post. We only use your address for this.</span></label>
+        </div>
+        <div data-address hidden>
+          <label for="straat"><span lang="nl">Straat en huisnummer</span><span lang="en">Street and number</span></label>
+          <input id="straat" name="street" type="text" maxlength="100" autocomplete="address-line1">
+          <label for="postcode"><span lang="nl">Postcode</span><span lang="en">Postcode</span></label>
+          <input id="postcode" name="postal_code" type="text" maxlength="12" autocomplete="postal-code">
+          <label for="plaats"><span lang="nl">Plaats</span><span lang="en">City</span></label>
+          <input id="plaats" name="city" type="text" maxlength="80" autocomplete="address-level2">
         </div>
         <div class="trap" aria-hidden="true">
           <label for="controle">Laat dit veld leeg</label>
