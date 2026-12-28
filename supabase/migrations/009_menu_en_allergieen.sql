@@ -5,6 +5,9 @@
 
 begin;
 
+-- Alles of niets: ontbreekt het laatste stuk door half plakken, dan vervalt alles vanzelf na 10 seconden.
+set local idle_in_transaction_session_timeout = '10s';
+
 -- Nieuwe velden
 
 alter table public.events
