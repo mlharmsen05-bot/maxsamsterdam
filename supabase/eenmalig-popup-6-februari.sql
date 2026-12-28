@@ -6,6 +6,9 @@
 
 begin;
 
+-- Alles of niets: ontbreekt het laatste stuk door half plakken, dan vervalt alles vanzelf na 10 seconden.
+set local idle_in_transaction_session_timeout = '10s';
+
 do $$
 declare
   v_ids uuid[] := array(
